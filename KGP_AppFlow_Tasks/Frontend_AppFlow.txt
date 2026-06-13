@@ -1,0 +1,416 @@
+================================================================================
+  KGP WEBSITE COMPANY PROFILE — APP FLOW FRONT-END (BLADE)
+  PT. Kreasindo Graha Persada
+  Fokus  : Membangun LAYER TAMPILAN (Blade + Tailwind + Alpine.js)
+           TANPA controller & model. Data = dummy/static dulu.
+  Stack  : Laravel 11 · Blade · Tailwind CSS · Alpine.js · Vite
+  Ref    : kgp_uiux_appflow.html (Design System v1.0)
+  Versi  : Kick-off Front-End — Juni 2026
+================================================================================
+
+--------------------------------------------------------------------------------
+ 0. PEMBAGIAN KERJA & RUANG LINGKUP DOKUMEN INI
+--------------------------------------------------------------------------------
+  Anda (Front-End) : seluruh resources/views (Blade), styling, interaksi UI.
+  Rekan (Back-End) : controller, model, migration, panel admin /kgp-panel.
+
+  Prinsip fase ini:
+  - Semua halaman dibangun sebagai Blade STATIS dengan DATA DUMMY.
+  - JANGAN buat model/controller. Routing pakai Route::view / closure.
+  - Nama variabel dummy DISAMAKAN dengan kontrak di Bagian 11, supaya saat
+    back-end menyambung controller, markup Blade tidak perlu diubah.
+  - Output fase ini = website yang tampil lengkap & bisa diklik, namun datanya
+    masih hardcoded.
+
+--------------------------------------------------------------------------------
+ 1. CATATAN PENTING (KEPUTUSAN YANG SUDAH FINAL)
+--------------------------------------------------------------------------------
+  [!] Halaman KONTAK = INFO ONLY (alamat, peta, telepon, email, sosmed).
+      TIDAK ada form "kirim pesan ke admin" — fitur itu sudah dihapus dan
+      digantikan CHATBOT. Walau file referensi HTML masih menggambarkan form,
+      JANGAN bangun form pesan. Pertanyaan pengunjung diarahkan ke widget chatbot.
+
+  [!] CHATBOT = widget mengambang (floating) di SEMUA halaman publik.
+      Di fase front-end: bangun UI-nya saja (tombol, panel, bubble, input) +
+      state Alpine dengan balasan MOCK. Koneksi ke Gemini API disambung back-end.
+
+--------------------------------------------------------------------------------
+ 2. DESIGN TOKENS  ->  tailwind.config.js
+--------------------------------------------------------------------------------
+  Tambahkan di tailwind.config.js (extend), agar utilitas warna/ font tersedia:
+
+  theme: {
+    extend: {
+      colors: {
+        navy:  { 900:'#0E1B33', 800:'#16284A', 700:'#1F3A66', 600:'#2B4E85', 100:'#DDE5F0' },
+        brass: { 700:'#9C7A22', 500:'#C9A24B', 300:'#E3C677', 100:'#F6ECCF' },
+        ink:   '#14181F',
+        slate: { 700:'#2E3A4B', 500:'#5A6678', 400:'#8A94A3', 300:'#C2C9D4' },
+        line:   '#E4E1D8',
+        paper:  '#FAF8F2',
+        paper2: '#F2EFE6',
+        card:   '#FFFFFF',
+        success:'#2F8F63', info:'#2563C9', warning:'#C8841C', danger:'#C0392B',
+      },
+      fontFamily: {
+        display: ['Fraunces','serif'],     // judul / heading
+        sans:    ['Archivo','sans-serif'], // body / UI (default)
+      },
+      borderRadius: { DEFAULT:'14px', sm:'8px' },
+      boxShadow: {
+        sm:'0 1px 2px rgba(14,27,51,.06), 0 1px 3px rgba(14,27,51,.05)',
+        md:'0 8px 24px rgba(14,27,51,.08), 0 2px 6px rgba(14,27,51,.05)',
+        lg:'0 24px 60px rgba(14,27,51,.12), 0 8px 20px rgba(14,27,51,.06)',
+      },
+    }
+  }
+
+  WARNA PERAN (cheat sheet):
+    Brand utama  -> navy-800 (#16284A)   | dipakai header, tombol utama, judul
+    Aksen        -> brass-500 (#C9A24B)  | HEMAT: hanya CTA & sorotan penting
+    Background   -> paper (#FAF8F2)      | latar hangat
+    Garis/border -> line (#E4E1D8)
+    Teks         -> ink (#14181F) body, slate-500 untuk sekunder
+
+  GOOGLE FONTS (taruh di <head> layout):
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  SKALA TIPOGRAFI:
+    Display/Hero : font-display 600, 40-58px (clamp)   -> .font-display text-5xl/6xl font-semibold
+    Heading 1    : font-display 600, 30px
+    Heading 2    : font-display 500, 23px
+    Body         : font-sans 400, 16px
+    UI/Tombol    : font-sans 500, 13px
+    Eyebrow      : font-sans 600, 11px, tracking .22em, UPPERCASE, warna brass-700
+
+--------------------------------------------------------------------------------
+ 3. STRUKTUR FOLDER BLADE  (resources/views/)
+--------------------------------------------------------------------------------
+  resources/views/
+  |
+  +-- layouts/
+  |     app.blade.php            <- master layout publik (html, head, fonts, nav, footer, chatbot, @yield)
+  |
+  +-- partials/
+  |     navbar.blade.php         <- header navy + logo KGP + menu + tombol CTA
+  |     footer.blade.php         <- footer (alamat, menu, sosmed, legal)
+  |     chatbot.blade.php        <- widget mengambang (Alpine) — mock dulu
+  |
+  +-- components/                <- anonymous Blade components (<x-...>)
+  |     button.blade.php         <- <x-button variant="primary|accent|ghost">
+  |     badge.blade.php          <- <x-badge type="it|interior|ok|warn">
+  |     eyebrow.blade.php        <- <x-eyebrow>DIVISI IT</x-eyebrow>
+  |     section-head.blade.php   <- <x-section-head num="01" title="..." sub="...">
+  |     project-card.blade.php   <- kartu portofolio
+  |     service-card.blade.php   <- kartu layanan
+  |     client-logo.blade.php    <- sel logo klien
+  |     doc-item.blade.php       <- baris dokumen + tombol unduh
+  |     stat.blade.php           <- angka pencapaian (counter)
+  |     post-card.blade.php      <- kartu berita
+  |     career-item.blade.php    <- baris lowongan
+  |     empty-state.blade.php    <- kondisi data kosong
+  |
+  +-- pages/
+  |     home.blade.php
+  |     about.blade.php
+  |     services/index.blade.php
+  |     services/show.blade.php
+  |     portfolio/index.blade.php
+  |     portfolio/show.blade.php
+  |     clients.blade.php
+  |     gallery/index.blade.php
+  |     gallery/show.blade.php
+  |     news/index.blade.php
+  |     news/show.blade.php
+  |     documents.blade.php
+  |     careers.blade.php
+  |     contact.blade.php
+  |
+  +-- errors/
+        404.blade.php
+
+--------------------------------------------------------------------------------
+ 4. ROUTING SEMENTARA (routes/web.php) — TANPA CONTROLLER
+--------------------------------------------------------------------------------
+  Pakai closure yang mengembalikan view + data dummy. Contoh pola:
+
+  use Illuminate\Support\Facades\Route;
+
+  Route::view('/', 'pages.home')->name('home');
+  Route::view('/tentang', 'pages.about')->name('about');
+  Route::view('/layanan', 'pages.services.index')->name('services.index');
+  Route::view('/layanan/{slug}', 'pages.services.show')->name('services.show');
+  Route::view('/portofolio', 'pages.portfolio.index')->name('portfolio.index');
+  Route::view('/portofolio/{slug}', 'pages.portfolio.show')->name('portfolio.show');
+  Route::view('/klien', 'pages.clients')->name('clients');
+  Route::view('/galeri', 'pages.gallery.index')->name('gallery.index');
+  Route::view('/galeri/{slug}', 'pages.gallery.show')->name('gallery.show');
+  Route::view('/berita', 'pages.news.index')->name('news.index');
+  Route::view('/berita/{slug}', 'pages.news.show')->name('news.show');
+  Route::view('/dokumen', 'pages.documents')->name('documents');
+  Route::view('/karir', 'pages.careers')->name('careers');
+  Route::view('/kontak', 'pages.contact')->name('contact');
+
+  CATATAN: gunakan route()->name() di semua link <a href="{{ route('...') }}">
+  agar saat back-end mengganti Route::view menjadi Controller@method, link tetap
+  valid tanpa perubahan di Blade.
+
+--------------------------------------------------------------------------------
+ 5. LAYOUT & PARTIALS
+--------------------------------------------------------------------------------
+  (a) layouts/app.blade.php  — kerangka semua halaman publik
+      - <head>: meta, title (@yield('title','KGP')), Google Fonts, @vite css/js
+      - <body class="bg-paper text-ink font-sans antialiased">
+      - @include('partials.navbar')
+      - <main>@yield('content')</main>
+      - @include('partials.footer')
+      - @include('partials.chatbot')
+      - @stack('scripts')
+
+  (b) partials/navbar.blade.php
+      - Sticky top. State Alpine: transparan saat di hero, jadi solid navy saat scroll.
+      - Logo: K<span class="text-brass-500">G</span>P  (G berwarna brass).
+      - Menu: Beranda · Tentang · Layanan · Portofolio · Klien · Galeri · Berita ·
+              Dokumen · Karir · Kontak
+      - Tombol CTA kanan: <x-button variant="accent">Hubungi Kami</x-button>
+      - Mobile: hamburger -> drawer (Alpine x-data open/close).
+
+  (c) partials/footer.blade.php
+      - 3-4 kolom: ringkas perusahaan + alamat Depok, menu cepat, divisi, sosmed.
+      - Garis brass-500 tipis di atas. Copyright + legal di bawah.
+
+  (d) partials/chatbot.blade.php  (lihat Bagian 8 untuk detail Alpine)
+
+--------------------------------------------------------------------------------
+ 6. KOMPONEN UI (mengacu UI KIT di referensi)
+--------------------------------------------------------------------------------
+  TOMBOL (<x-button>):
+    primary : bg-navy-800 text-white hover:bg-navy-700
+    accent  : bg-brass-500 text-navy-900 hover:bg-brass-300   (untuk CTA penting)
+    ghost   : border border-line text-navy-800 hover:bg-paper2
+    -> semua: rounded-sm px-5 py-2.5 text-[13px] font-medium
+
+  BADGE (<x-badge>):
+    it       : bg-navy-100 text-navy-700        "Divisi IT"
+    interior : bg-brass-100 text-brass-700      "Divisi Interior"
+    ok       : bg-success/10 text-success       "Aktif"
+    warn     : bg-warning/10 text-warning       "Segera Tutup"
+
+  SECTION-HEAD (<x-section-head num title sub>):
+    nomor (font-display, brass-700) + judul (font-display navy-800) + sub (slate-500).
+
+  PROJECT-CARD (<x-project-card>):
+    area gambar (rasio 4:3) + judul (font-display) + meta "Divisi · Tahun · Klien"
+    contoh meta: "Divisi IT · 2019 · TNI AL"
+
+  Semua komponen menerima props sederhana (title, image, meta, dst.) — tanpa logika DB.
+
+--------------------------------------------------------------------------------
+ 7. APP FLOW + RINCIAN TIAP HALAMAN  (urutan section per halaman)
+--------------------------------------------------------------------------------
+
+  =========================== JALUR PENGUNJUNG (PUBLIK) ========================
+
+  [/] BERANDA  (pages/home.blade.php)  — ENTRY POINT
+      Sections:
+        1. HERO: eyebrow + judul display + tagline + 2 CTA (accent "Lihat Layanan",
+           ghost "Unduh Profil"). Background navy-800 dengan grid halus.
+        2. STAT/COUNTER: 4 angka (37+ Proyek, X Klien, Sejak 2016, 2 Divisi)
+           -> <x-stat> + animasi hitung (Alpine intersect).
+        3. LAYANAN RINGKAS: 2 kartu divisi (IT navy, Interior brass).
+        4. PORTOFOLIO UNGGULAN: 3-4 <x-project-card> (is_featured).
+        5. LOGO KLIEN: strip logo (social proof).
+        6. CTA PENUTUP: ajakan hubungi + dokumen legal.
+      Dummy: $stats, $featuredProjects, $clients
+
+  [/tentang] TENTANG KAMI (pages/about.blade.php) — KREDIBILITAS
+      Sections: profil perusahaan, Visi & Misi, struktur direksi (kartu),
+                legalitas (SK, NIB, NPWP ringkas), timeline singkat.
+      Dummy: $company (teks statis), $directors[]
+
+  [/layanan] LAYANAN (pages/services/index.blade.php) — 2 DIVISI
+      - Tab Alpine: "IT" & "Interior" (lihat Bagian 8).
+      - Tiap tab: grid <x-service-card>.
+      Dummy: $servicesIt[], $servicesInterior[]
+  [/layanan/{slug}] DETAIL LAYANAN (services/show.blade.php)
+      - Header layanan + deskripsi panjang + galeri kecil + CTA.
+      Dummy: $service
+
+  [/portofolio] PORTOFOLIO (pages/portfolio/index.blade.php) — BUKTI KARYA
+      - Filter pill Alpine: Semua / IT / Interior / Sipil.
+      - Grid <x-project-card> (37+).
+      Dummy: $projects[]  (tiap item: title, division, year, client_name, cover)
+  [/portofolio/{slug}] DETAIL PROYEK (portfolio/show.blade.php)
+      - Galeri multi-foto (carousel/lightbox), info kontrak, klien, tahun, deskripsi.
+      Dummy: $project (+ $project['images'][])
+
+  [/klien] KLIEN KAMI (pages/clients.blade.php) — SOCIAL PROOF
+      - Grid logo dikelompokkan: Militer · Pemerintah · BUMN · Swasta.
+      Dummy: $clientsByCategory  (key=kategori, value=array logo)
+
+  [/galeri] GALERI (pages/gallery/index.blade.php) — VISUAL
+      - Grid album per divisi. Klik album -> /galeri/{slug}.
+      Dummy: $galleries[]
+  [/galeri/{slug}] ALBUM (gallery/show.blade.php)
+      - Grid foto + LIGHTBOX (Alpine). 
+      Dummy: $gallery (+ $gallery['photos'][])
+
+  [/berita] BERITA (pages/news/index.blade.php)
+      - Grid <x-post-card>, sidebar kategori + tag (statis).
+      Dummy: $posts[]
+  [/berita/{slug}] DETAIL BERITA (news/show.blade.php)
+      - Judul, meta (kategori, penulis, tanggal), konten, tag, berita terkait.
+      Dummy: $post
+
+  [/dokumen] DOKUMEN (pages/documents.blade.php) — KONVERSI
+      - Filter kategori (SBU/Perizinan/Legalitas/Laporan).
+      - List <x-doc-item> + tombol Unduh (href ke file dummy / #).
+      Dummy: $documentsByCategory
+
+  [/karir] KARIR (pages/careers.blade.php)
+      - List lowongan aktif <x-career-item> (divisi, tipe kerja, deadline).
+      Dummy: $careers[]
+
+  [/kontak] KONTAK (pages/contact.blade.php) — INFO ONLY (TANPA FORM)
+      - Alamat Depok, telepon, email, jam operasional, sosmed.
+      - Embed Google Maps (iframe statis).
+      - Kalimat arahan: "Punya pertanyaan? Tanyakan langsung ke asisten chat kami."
+        (mengarah ke widget chatbot di pojok layar).
+      Dummy: $contactInfo (statis)
+
+  [404] errors/404.blade.php — gaya brand (navy + brass).
+
+  =========================== CHATBOT (DI SEMUA HALAMAN) =======================
+  Widget mengambang kanan-bawah (lihat Bagian 8). Fase FE: UI + mock reply.
+
+--------------------------------------------------------------------------------
+ 8. INTERAKTIVITAS ALPINE.JS (state ada di markup; tanpa back-end)
+--------------------------------------------------------------------------------
+  (1) NAVBAR mobile + scroll:
+      x-data="{open:false, scrolled:false}"
+      @scroll.window="scrolled = window.scrollY > 40"
+      :class="scrolled ? 'bg-navy-800 shadow-md' : 'bg-transparent'"
+
+  (2) TAB LAYANAN (IT / Interior):
+      x-data="{tab:'it'}"
+      <button @click="tab='it'" :class="tab==='it' && 'aktif'">IT</button>
+      <div x-show="tab==='it'"> ...kartu IT... </div>
+      <div x-show="tab==='interior'"> ...kartu Interior... </div>
+
+  (3) FILTER PORTOFOLIO:
+      x-data="{f:'all'}"
+      pill: @click="f='it'"  ; kartu: x-show="f==='all' || f==='it'"
+      (tandai tiap kartu dengan data divisi melalui x-show kondisional)
+
+  (4) LIGHTBOX GALERI:
+      x-data="{open:false, src:''}"
+      thumbnail: @click="open=true; src='/img/....jpg'"
+      overlay:   x-show="open" @click="open=false" + <img :src="src">
+
+  (5) FILTER DOKUMEN: pola sama seperti filter portofolio.
+
+  (6) COUNTER BERANDA: x-intersect (plugin) untuk mulai animasi angka.
+
+  (7) CHATBOT WIDGET (mock):
+      x-data="chatbox()" dengan struktur:
+        messages: [ {from:'bot', text:'Halo! Ada yang bisa dibantu seputar KGP?'} ]
+        input: ''
+        send(): push pesan user -> push balasan MOCK bot
+                ("(demo) Pertanyaan Anda akan dijawab otomatis setelah backend aktif.")
+      UI: tombol bulat brass (ikon chat) -> panel (header navy, area bubble,
+          input + tombol kirim). Bubble user kanan (navy), bot kiri (paper2).
+      Catatan handoff: fungsi send() nanti diganti fetch() ke endpoint chatbot
+      milik back-end. Markup & style TIDAK perlu berubah.
+
+  Muat Alpine + plugin intersect via Vite (resources/js/app.js):
+      import Alpine from 'alpinejs';
+      import intersect from '@alpinejs/intersect';
+      Alpine.plugin(intersect);
+      window.Alpine = Alpine; Alpine.start();
+
+--------------------------------------------------------------------------------
+ 9. DATA DUMMY (placeholder)
+--------------------------------------------------------------------------------
+  Selama fase ini, isi data langsung di Blade dengan @php agar halaman terlihat
+  realistis. Contoh (portfolio/index):
+
+  @php
+    // DUMMY — back-end akan mengganti dengan $projects dari controller
+    $projects = [
+      ['title'=>'Pengembangan Sistem Informasi Seskoal','division'=>'it','year'=>2019,'client_name'=>'TNI AL','cover'=>'/img/dummy/p1.jpg'],
+      ['title'=>'Interior Sinar Mas Group','division'=>'interior','year'=>2015,'client_name'=>'Sinar Mas','cover'=>'/img/dummy/p2.jpg'],
+      ['title'=>'ETLE Nasional Polda Jabar','division'=>'it','year'=>2020,'client_name'=>'Polda Jabar','cover'=>'/img/dummy/p3.jpg'],
+      // ...tambah hingga cukup untuk uji grid & filter
+    ];
+  @endphp
+
+  Taruh gambar contoh di: public/img/dummy/  (atau pakai placeholder abu-abu).
+  Ambil contoh proyek/klien nyata dari Company Profile KGP agar terasa otentik.
+
+--------------------------------------------------------------------------------
+ 10. URUTAN PENGERJAAN (KICK-OFF CHECKLIST)
+--------------------------------------------------------------------------------
+  Sprint A — Fondasi
+    [ ] tailwind.config.js (tokens) + Google Fonts + Vite jalan
+    [ ] layouts/app.blade.php (kerangka + main + stack)
+    [ ] partials/navbar + footer (responsif, link pakai route())
+    [ ] components: button, badge, eyebrow, section-head
+  Sprint B — Komponen kartu
+    [ ] project-card, service-card, client-logo, doc-item, stat, post-card, career-item
+  Sprint C — Halaman inti (urut sesuai App Flow)
+    [ ] Beranda (paling banyak komponen — kerjakan dulu)
+    [ ] Tentang
+    [ ] Layanan (+ tab) & detail
+    [ ] Portofolio (+ filter) & detail
+    [ ] Klien
+  Sprint D — Media & konten
+    [ ] Galeri (+ lightbox) & album
+    [ ] Berita & detail
+    [ ] Dokumen (+ filter unduh)
+    [ ] Karir
+    [ ] Kontak (info + peta, TANPA form)
+  Sprint E — Widget & finishing
+    [ ] Chatbot widget (UI + mock Alpine)
+    [ ] Halaman 404
+    [ ] QA responsif (mobile/tablet/desktop) + cek konsistensi token
+    [ ] Bersihkan; siap handoff ke back-end
+
+--------------------------------------------------------------------------------
+ 11. KONTRAK SERAH-TERIMA KE BACK-END (penting!)
+--------------------------------------------------------------------------------
+  Agar back-end cukup mengganti Route::view -> Controller@method tanpa menyentuh
+  markup, gunakan NAMA VARIABEL berikut di tiap view (samakan dengan @php dummy):
+
+   View                          Variabel yang akan diisi controller nanti
+   ---------------------------   --------------------------------------------------
+   pages.home                    $stats, $featuredProjects, $clients, $latestPosts
+   pages.about                   $company, $directors
+   pages.services.index          $servicesIt, $servicesInterior
+   pages.services.show           $service
+   pages.portfolio.index         $projects   (filter via query divisi)
+   pages.portfolio.show          $project    (+ $project->images)
+   pages.clients                 $clientsByCategory
+   pages.gallery.index           $galleries
+   pages.gallery.show            $gallery    (+ $gallery->photos)
+   pages.news.index              $posts      (paginated)
+   pages.news.show               $post       (+ category, author, tags)
+   pages.documents               $documentsByCategory
+   pages.careers                 $careers
+   pages.contact                 $contactInfo (dari tabel settings)
+
+  Catatan:
+  - Akses data dummy & data asli SAMA POLANYA: $project['title'] (array) akan
+    kompatibel bila controller mengirim Collection/objek dengan properti title
+    (Blade {{ $project->title }} vs {{ $project['title'] }} — sepakati salah satu;
+    DISARANKAN pakai gaya objek -> ['...'] diganti ->... saat integrasi, ATAU
+    bungkus dummy sebagai (object) cast agar identik sejak awal).
+  - Tabel referensi data (dari desain DB): services, projects(+project_images),
+    clients, galleries(+gallery_photos), posts(+post_categories,tags), documents
+    (+document_categories), careers, settings, faqs, chat_conversations, chat_logs.
+  - Endpoint chatbot disiapkan back-end; FE cukup ganti fungsi send() jadi fetch().
+
+================================================================================
+  AKHIR DOKUMEN — Selamat membangun layer Blade. Konsisten ke palet & tipografi.
+================================================================================

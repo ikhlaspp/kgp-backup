@@ -1,0 +1,372 @@
+================================================================================
+  KGP — APP FLOW PANEL ADMIN (CMS)  ·  BLADE ONLY
+  PT. Kreasindo Graha Persada
+  Fokus  : Membangun LAYER TAMPILAN PANEL ADMIN (Blade + Tailwind + Alpine.js)
+           TANPA controller & model. Data = dummy/static dulu.
+  Stack  : Laravel 11 · Blade · Tailwind CSS · Alpine.js · Vite
+  URL    : /kgp-panel  (login: /kgp-panel/masuk)
+  Ref    : kgp_uiux_appflow.html — bagian "04 App Flow Admin" + Design System
+  Versi  : Kick-off Admin Panel — Juni 2026
+================================================================================
+
+--------------------------------------------------------------------------------
+ 0. RUANG LINGKUP & PRINSIP FASE INI
+--------------------------------------------------------------------------------
+  Bagian Anda : SELURUH tampilan panel admin (resources/views/admin/**) —
+                layout shell, sidebar, semua halaman CRUD, form, tabel, modal.
+  Belum dikerjakan sekarang : controller, model, migration, auth logic, validasi
+                server. Itu menyusul (oleh Anda juga, di fase berikutnya).
+
+  Prinsip:
+  - Semua halaman admin dibangun sebagai Blade STATIS + DATA DUMMY.
+  - Form pakai action="#" atau route() stub; belum submit ke DB.
+  - Tombol Hapus -> munculkan MODAL konfirmasi (Alpine), belum benar2 menghapus.
+  - Nama variabel dummy disamakan dengan KONTRAK di Bagian 12 agar saat controller
+    dibuat, markup tidak perlu diubah.
+  - Tema admin = PADAT-DATA (dense) tapi tetap palet brand yang sama (konsistensi).
+
+--------------------------------------------------------------------------------
+ 1. DESIGN TOKENS (sama dgn publik — konsistensi brand)  -> tailwind.config.js
+--------------------------------------------------------------------------------
+  colors:
+    navy : 900 #0E1B33 · 800 #16284A (brand) · 700 #1F3A66 · 600 #2B4E85 · 100 #DDE5F0
+    brass: 700 #9C7A22 · 500 #C9A24B (aksen) · 300 #E3C677 · 100 #F6ECCF
+    ink #14181F · slate {700 #2E3A4B,500 #5A6678,400 #8A94A3,300 #C2C9D4}
+    line #E4E1D8 · paper #FAF8F2 · paper2 #F2EFE6 · card #FFFFFF
+    success #2F8F63 · info #2563C9 · warning #C8841C · danger #C0392B
+  fontFamily: display=['Fraunces','serif'] · sans=['Archivo','sans-serif']
+  radius: DEFAULT 14px, sm 8px · shadow: sm/md/lg (lihat ref)
+
+  PEMETAAN WARNA KHUSUS ADMIN:
+    Sidebar          -> navy-900 (gelap) teks slate-300, item aktif brass-500
+    Topbar & konten  -> bg paper / card putih
+    Judul halaman    -> font-display navy-800
+    Tombol simpan    -> navy-800 ; tombol Tambah utama -> brass-500 ; hapus -> danger
+    Status badge     -> Aktif=success, Nonaktif=slate, Draft=warning, Publish=success
+  CATATAN: panel admin LEBIH RAPAT — gunakan font-size 13-14px, padding lebih kecil,
+  tabel rapat, tetapi tetap memakai font & warna yang sama dengan situs publik.
+
+--------------------------------------------------------------------------------
+ 2. STRUKTUR FOLDER BLADE  (resources/views/admin/)
+--------------------------------------------------------------------------------
+  resources/views/admin/
+  |
+  +-- layouts/
+  |     admin.blade.php          <- SHELL terautentikasi: sidebar + topbar + @yield
+  |     auth.blade.php           <- layout login (kartu di tengah, latar navy)
+  |
+  +-- partials/
+  |     sidebar.blade.php        <- menu navigasi modul (navy gelap)
+  |     topbar.blade.php         <- breadcrumb, search, dropdown user, logout
+  |     flash.blade.php          <- notifikasi sukses/gagal (auto-dismiss)
+  |
+  +-- components/                <- <x-admin.* ...>
+  |     page-header.blade.php    <- judul + breadcrumb + tombol aksi kanan
+  |     stat-card.blade.php      <- kartu statistik dashboard
+  |     data-table.blade.php     <- pembungkus tabel (header, slot baris, footer)
+  |     table-toolbar.blade.php  <- search + filter + tombol "Tambah"
+  |     pagination.blade.php     <- UI pagination (statis dulu)
+  |     btn.blade.php            <- variant: primary/accent/ghost/danger
+  |     badge.blade.php          <- status: ok/off/draft/publish + divisi
+  |     modal.blade.php          <- modal generik (Alpine) — dipakai konfirmasi hapus
+  |     form/
+  |        input.blade.php       <- <x-admin.form.input label name ...>
+  |        textarea.blade.php
+  |        select.blade.php
+  |        toggle.blade.php       <- switch is_active / is_featured / is_published
+  |        file.blade.php         <- upload + preview
+  |        image-multi.blade.php  <- upload banyak foto + preview + urutan (portofolio/galeri)
+  |        tag-input.blade.php    <- input tag berita (chip)
+  |     empty-state.blade.php
+  |
+  +-- auth/
+  |     login.blade.php          <- /kgp-panel/masuk
+  |
+  +-- dashboard.blade.php        <- /kgp-panel
+  |
+  +-- services/      index · create · edit            (Kelola Layanan)
+  +-- projects/      index · create · edit            (Kelola Portofolio + multi-foto)
+  +-- clients/       index · create · edit            (Kelola Klien)
+  +-- galleries/     index · create · edit · photos   (Kelola Galeri + kelola foto album)
+  +-- posts/         index · create · edit            (Kelola Berita)
+  +-- post-categories/ index                          (kategori berita - inline/sederhana)
+  +-- tags/          index                            (label berita)
+  +-- documents/     index · create · edit            (Kelola Dokumen)
+  +-- document-categories/ index
+  +-- careers/       index · create · edit            (Kelola Karir)
+  +-- faqs/          index · create · edit            (Kelola FAQ Chatbot)
+  +-- chat-logs/     index · show                      (Lihat Log Chatbot - READ ONLY)
+  +-- settings/      edit                               (Pengaturan - form bertab)
+  +-- users/         index · create · edit             (Manajemen Admin - superadmin)
+
+--------------------------------------------------------------------------------
+ 3. ROUTING SEMENTARA (routes/web.php) — prefix /kgp-panel, TANPA controller
+--------------------------------------------------------------------------------
+  Route::prefix('kgp-panel')->name('panel.')->group(function () {
+      Route::view('/masuk', 'admin.auth.login')->name('login');
+      Route::view('/', 'admin.dashboard')->name('dashboard');
+
+      Route::view('/layanan', 'admin.services.index')->name('services.index');
+      Route::view('/layanan/tambah', 'admin.services.create')->name('services.create');
+      Route::view('/layanan/{id}/ubah', 'admin.services.edit')->name('services.edit');
+      // pola sama untuk: portofolio, klien, galeri, berita, dokumen, karir, faq, users
+      Route::view('/galeri/{id}/foto', 'admin.galleries.photos')->name('galleries.photos');
+
+      Route::view('/log-chatbot', 'admin.chat-logs.index')->name('chatlogs.index');
+      Route::view('/log-chatbot/{id}', 'admin.chat-logs.show')->name('chatlogs.show');
+
+      Route::view('/pengaturan', 'admin.settings.edit')->name('settings.edit');
+  });
+  CATATAN: semua link & form pakai route('panel.*') agar saat controller dipasang,
+  Blade tidak berubah. URL pakai Bahasa Indonesia (ubah/tambah) sesuai selera.
+
+--------------------------------------------------------------------------------
+ 4. LAYOUT SHELL  (admin/layouts/admin.blade.php)
+--------------------------------------------------------------------------------
+  Struktur grid: [ SIDEBAR fixed kiri ]  [ TOPBAR atas + KONTEN ]
+  x-data="{ sidebarOpen: true }" pada wrapper (untuk collapse + drawer mobile).
+
+  <div class="min-h-screen bg-paper flex">
+    @include('admin.partials.sidebar')
+    <div class="flex-1 flex flex-col min-w-0">
+      @include('admin.partials.topbar')
+      <main class="p-6">
+        @include('admin.partials.flash')
+        @yield('content')
+      </main>
+    </div>
+  </div>
+  @stack('scripts')
+
+--------------------------------------------------------------------------------
+ 5. SIDEBAR (admin/partials/sidebar.blade.php)  — navy-900
+--------------------------------------------------------------------------------
+  - Header: logo K<span class="text-brass-500">G</span>P + label "Panel Admin".
+  - Item aktif: latar navy-700, garis kiri brass-500, ikon + teks.
+  - KELOMPOK MENU (group label kecil uppercase slate-400):
+      UTAMA
+        · Dashboard                 -> panel.dashboard
+      KONTEN PROFIL
+        · Layanan                   -> panel.services.index
+        · Portofolio                -> panel.projects.index
+        · Klien                     -> panel.clients.index
+        · Galeri                    -> panel.galleries.index
+      PUBLIKASI
+        · Berita                    -> panel.posts.index
+        · Dokumen                   -> panel.documents.index
+        · Karir                     -> panel.careers.index
+      CHATBOT
+        · FAQ Chatbot               -> panel.faqs.index
+        · Log Chatbot               -> panel.chatlogs.index
+      SISTEM
+        · Pengaturan                -> panel.settings.edit
+        · Admin/Users               -> panel.users.index  (hanya superadmin)
+  - Mobile: tersembunyi, dibuka via hamburger di topbar (drawer + overlay).
+  - Tandai item aktif dengan request()->routeIs('panel.services.*') ? 'aktif' : ''.
+
+--------------------------------------------------------------------------------
+ 6. TOPBAR (admin/partials/topbar.blade.php)
+--------------------------------------------------------------------------------
+  - Kiri: tombol hamburger (toggle sidebarOpen) + BREADCRUMB (Dashboard / Modul / Aksi).
+  - Kanan: kotak search global (UI), lonceng notifikasi (opsional), DROPDOWN USER:
+      x-data="{open:false}" -> avatar + nama; menu: Profil, ke Situs Publik, Keluar.
+  - "Keluar" -> form POST ke route('panel.logout') (stub) atau href '#'.
+
+--------------------------------------------------------------------------------
+ 7. APP FLOW ADMIN (urutan & isi tiap layar)
+--------------------------------------------------------------------------------
+
+  [/kgp-panel/masuk] LOGIN  (admin/auth/login.blade.php)  — GERBANG AMAN
+    - Layout auth (kartu tengah, latar navy + grid halus seperti hero publik).
+    - Field: email, password, checkbox "ingat saya", tombol "Masuk" (navy, full width).
+    - Catatan UI: rate-limit & cek role dilakukan back-end nanti; FE cukup form.
+    - action="{{ route('panel.login.attempt') }}" method=POST + @csrf (stub).
+
+  [/kgp-panel] DASHBOARD  (admin/dashboard.blade.php)  — RINGKASAN
+    - <x-admin.page-header title="Dashboard">
+    - GRID STAT CARDS (6): Total Proyek · Total Klien · Berita Terbit · Dokumen ·
+      FAQ Aktif · Percakapan Chatbot.  (CATATAN: TIDAK ada "Pesan Masuk" — fitur
+      kontak dihapus, diganti chatbot.)
+    - PANEL: "Sumber Jawaban Chatbot" -> donat/bar placeholder (FAQ vs Gemini).
+    - TABEL "Aktivitas Terbaru" (berita/proyek terakhir diubah) — dummy.
+    Dummy: $stats, $chatbotSourceBreakdown, $recentActivity
+
+  POLA MODUL CRUD (berlaku untuk Layanan, Portofolio, Klien, Galeri, Berita,
+  Dokumen, Karir, FAQ, Users) — tiap modul punya 3 layar:
+
+    (A) INDEX (daftar) — "Kelola Konten"
+        - <x-admin.page-header title="Kelola {Modul}">
+            slot aksi: <x-admin.btn variant="accent" :href="route('panel.X.create')">+ Tambah</x-admin.btn>
+        - <x-admin.table-toolbar>: kotak search + dropdown filter (mis. divisi/status).
+        - <x-admin.data-table>: kolom utama + kolom STATUS (badge) + kolom AKSI
+            (Ubah -> edit, Hapus -> buka modal konfirmasi).
+        - Checkbox pilih-banyak (UI) + <x-admin.pagination>.
+        Dummy: $items (array of rows)
+
+    (B) CREATE (tambah) — form kosong
+        - <x-admin.page-header title="Tambah {Modul}"> + breadcrumb.
+        - Form (action stub) dengan komponen x-admin.form.* sesuai kolom tabel DB.
+        - Tombol: Simpan (navy) + Batal (ghost, kembali ke index).
+
+    (C) EDIT (ubah) — form terisi data dummy
+        - Sama dengan create, tapi value diisi dari $item dummy.
+        Dummy: $item
+
+  RINCIAN FIELD FORM PER MODUL (selaras desain DB):
+    · Layanan  (services)   : divisi(select it/interior/me), judul, slug, excerpt,
+                              deskripsi(richtext/textarea), ikon, cover_image(file),
+                              is_active(toggle), sort_order.
+    · Portofolio (projects) : klien(select), layanan(select, opsional), divisi,
+                              judul, slug, deskripsi, contract_value, lokasi, tahun,
+                              completed_at, is_featured(toggle), is_active(toggle),
+                              + MULTI-FOTO (x-admin.form.image-multi -> project_images,
+                              tandai 1 cover).
+    · Klien    (clients)    : nama, slug, kategori(select militer/pemerintah/bumn/swasta),
+                              logo(file), website, is_active, sort_order.
+    · Galeri   (galleries)  : judul, slug, divisi, deskripsi, cover_image, is_active.
+                              -> Layar "photos": kelola foto album (gallery_photos):
+                                 upload banyak, caption, urutan, hapus per foto.
+    · Berita   (posts)      : kategori(select post_categories), penulis(select users),
+                              judul, slug, excerpt, konten(richtext), thumbnail(file),
+                              status(select draft/published/archived), published_at,
+                              TAG(tag-input -> tags, many-to-many).
+    · Dokumen  (documents)  : kategori(select document_categories), judul, file(PDF),
+                              tahun, is_active, sort_order. (download_count read-only).
+    · Karir    (careers)    : divisi, judul, slug, deskripsi, persyaratan,
+                              employment_type(select), lokasi, deadline(date), is_active.
+    · FAQ Chatbot (faqs)    : pertanyaan, jawaban(textarea), keywords, is_active(toggle),
+                              sort_order. (hit_count read-only = popularitas).
+    · Users    (users)      : nama, email, password (saat create), role(select
+                              superadmin/admin/editor), avatar, is_active.
+
+  [/kgp-panel/log-chatbot] LOG CHATBOT  (admin/chat-logs/) — READ ONLY
+    - INDEX: tabel daftar PERCAKAPAN (chat_conversations): session, IP, waktu mulai,
+      aktivitas terakhir, jumlah pesan. Filter tanggal. Klik -> show.
+    - SHOW: transkrip pesan (chat_logs) seperti bubble chat; tiap balasan bot diberi
+      badge SUMBER (faq=hijau / gemini=biru). Tujuan: admin menemukan pertanyaan yang
+      sering diajukan -> dijadikan FAQ baru. Tombol "Jadikan FAQ" (prefil ke faqs.create).
+    Dummy: $conversations / $conversation + $conversation['messages']
+
+  [/kgp-panel/pengaturan] PENGATURAN  (admin/settings/edit.blade.php)
+    - Form satu halaman dengan TAB (Alpine) per group:
+        · Umum    : nama situs, logo, alamat Depok, telepon, email, jam operasional.
+        · Sosmed  : instagram, linkedin, dst.
+        · Chatbot : sapaan awal chatbot, (toggle aktif/nonaktif).
+    Dummy: $settings (key => value)
+
+  [Kategori & Tag] post-categories/index, document-categories/index, tags/index
+    - Tabel ringkas + form inline / modal tambah (CRUD sederhana).
+
+--------------------------------------------------------------------------------
+ 8. KOMPONEN ADMIN (detail singkat)
+--------------------------------------------------------------------------------
+  x-admin.page-header  : props title, (slot) untuk tombol aksi + breadcrumb otomatis.
+  x-admin.stat-card    : props label, value, icon, trend(optional).
+  x-admin.data-table   : <thead> via slot 'head', baris via slot default; striping rapat.
+  x-admin.table-toolbar: search(input) + filters(slot) + tombol Tambah(slot).
+  x-admin.btn          : variant primary(navy)/accent(brass)/ghost/danger.
+  x-admin.badge        : type ok/off/draft/publish/it/interior.
+  x-admin.modal        : x-data modal; dipakai untuk konfirmasi hapus (judul, pesan,
+                         tombol Batal + Hapus(danger)).
+  x-admin.form.input/textarea/select/toggle/file/image-multi/tag-input :
+                         tiap-tiap menerima label, name, value, error(slot) — error
+                         ditampilkan nanti dari validasi back-end.
+
+--------------------------------------------------------------------------------
+ 9. INTERAKTIVITAS ALPINE.JS (admin)
+--------------------------------------------------------------------------------
+  (1) Sidebar collapse/expand + drawer mobile  : x-data="{sidebarOpen:true}".
+  (2) Dropdown user (topbar)                    : x-data="{open:false}" @click.outside.
+  (3) Modal konfirmasi hapus                    : x-data="{show:false}"; tombol Hapus
+        di tabel -> @click="show=true" (kirim nama item via x-text).
+  (4) Toggle switch (is_active/featured/publish): x-model boolean + tampilan switch.
+  (5) Multi-image upload + preview              : x-data tangani FileList -> preview
+        thumbnail + tandai cover + tombol hapus (urutan disimpan via input hidden).
+  (6) Tag input berita                          : x-data array tag -> chip + hapus.
+  (7) Tab di Pengaturan & form Berita           : x-data="{tab:'umum'}".
+  (8) Flash auto-dismiss                         : x-data="{show:true}" x-init setTimeout.
+  (9) Filter/Search tabel (UI)                  : x-model -> filter array dummy (front),
+        nanti diganti query back-end.
+  (10) Bulk select                              : checkbox "pilih semua" -> state array.
+
+  Muat Alpine via Vite (resources/js/app.js) — sama seperti publik.
+
+--------------------------------------------------------------------------------
+ 10. DATA DUMMY (contoh — projects/index)
+--------------------------------------------------------------------------------
+  @php
+    // DUMMY — back-end ganti dengan $items dari controller (paginate)
+    $items = [
+      ['id'=>1,'title'=>'Pengembangan Sistem Informasi Seskoal','division'=>'it','year'=>2019,'client'=>'TNI AL','is_active'=>true,'is_featured'=>true],
+      ['id'=>2,'title'=>'Interior Sinar Mas Group','division'=>'interior','year'=>2015,'client'=>'Sinar Mas','is_active'=>true,'is_featured'=>false],
+      ['id'=>3,'title'=>'ETLE Nasional Polda Jabar','division'=>'it','year'=>2020,'client'=>'Polda Jabar','is_active'=>false,'is_featured'=>false],
+    ];
+  @endphp
+  Ambil contoh dari Company Profile KGP agar tabel terlihat realistis saat demo.
+
+--------------------------------------------------------------------------------
+ 11. URUTAN PENGERJAAN (KICK-OFF CHECKLIST)
+--------------------------------------------------------------------------------
+  Sprint A — Fondasi shell
+    [ ] tailwind.config.js (tokens) + fonts + Vite
+    [ ] layouts/admin.blade.php (shell) + layouts/auth.blade.php
+    [ ] partials: sidebar (semua menu) + topbar + flash
+    [ ] components inti: page-header, btn, badge, modal, data-table, table-toolbar, pagination
+    [ ] components form: input, textarea, select, toggle, file
+  Sprint B — Auth & Dashboard
+    [ ] Login (/kgp-panel/masuk)
+    [ ] Dashboard (stat cards + placeholder chart + aktivitas terbaru)
+  Sprint C — Modul CRUD konten (pakai pola index/create/edit)
+    [ ] Layanan  [ ] Portofolio (+ multi-foto)  [ ] Klien  [ ] Galeri (+ kelola foto)
+  Sprint D — Publikasi
+    [ ] Berita (+ tag-input, status)  [ ] Dokumen  [ ] Karir
+    [ ] Kategori berita & dokumen, Tags
+  Sprint E — Chatbot & sistem
+    [ ] FAQ Chatbot (CRUD)
+    [ ] Log Chatbot (index + show transkrip, read-only)
+    [ ] Pengaturan (form bertab)
+    [ ] Users/Admin (CRUD)
+  Sprint F — Finishing
+    [ ] Modal hapus konsisten di semua tabel
+    [ ] QA responsif (sidebar drawer mobile), konsistensi token, empty states
+    [ ] Siap dipasang controller (fase berikutnya)
+
+--------------------------------------------------------------------------------
+ 12. KONTRAK KE FASE BACK-END (variabel per view)
+--------------------------------------------------------------------------------
+   View                          Variabel yang akan diisi controller
+   ---------------------------   --------------------------------------------------
+   admin.dashboard               $stats, $chatbotSourceBreakdown, $recentActivity
+   admin.services.index          $items        (services)
+   admin.services.create/edit    $item, $divisions
+   admin.projects.index          $items        (projects)
+   admin.projects.create/edit    $item, $clients, $services, $divisions
+   admin.clients.index           $items
+   admin.galleries.index         $items
+   admin.galleries.photos        $gallery, $photos
+   admin.posts.index             $items        (posts)
+   admin.posts.create/edit       $item, $categories, $authors, $tags
+   admin.documents.index         $items
+   admin.documents.create/edit   $item, $categories
+   admin.careers.index           $items
+   admin.faqs.index              $items        (faqs, + hit_count)
+   admin.chat-logs.index         $conversations
+   admin.chat-logs.show          $conversation (+ messages, source per pesan)
+   admin.settings.edit           $settings     (key=>value, dikelompokkan group)
+   admin.users.index             $items        (users)
+
+  Catatan:
+  - Semua form: action="{{ route('panel.<modul>.store/update') }}" (stub),
+    sertakan @csrf dan (untuk update) @method('PUT') agar siap pakai.
+  - Slot error pada komponen form sudah disiapkan -> back-end tinggal kirim $errors.
+  - Toggle/aktif/featured/status: gunakan name yang sama dgn kolom DB
+    (is_active, is_featured, status) supaya mapping langsung.
+  - Tabel sumber data (desain DB 18 tabel): users, services, clients, projects,
+    project_images, galleries, gallery_photos, post_categories, posts, tags,
+    post_tag, document_categories, documents, careers, settings, faqs,
+    chat_conversations, chat_logs.
+
+================================================================================
+  AKHIR DOKUMEN — Bangun shell dulu (sidebar/topbar/komponen), lalu Dashboard,
+  baru modul CRUD satu per satu. Konsisten ke palet Navy + aksen Brass hemat.
+================================================================================

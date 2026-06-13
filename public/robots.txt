@@ -1,0 +1,6 @@
+# Sesuaikan domain Sitemap saat go-live (lihat docs/deploy-runbook.md).
+User-agent: *
+Disallow: /kgp-panel
+Allow: /
+
+Sitemap: https://kgp.co.id/sitemap.xml

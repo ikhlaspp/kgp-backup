@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI/UX App Flow — Web Company Profile KGP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* ---- BRAND / PRIMARY (Navy) ---- */
+    --navy-900: #0E1B33;
+    --navy-800: #16284A;   /* PRIMARY brand */
+    --navy-700: #1F3A66;
+    --navy-600: #2B4E85;
+    --navy-100: #DDE5F0;
+
+    /* ---- ACCENT (Brass / Gold) ---- */
+    --brass-700: #9C7A22;
+    --brass-500: #C9A24B;  /* PRIMARY accent */
+    --brass-300: #E3C677;
+    --brass-100: #F6ECCF;
+
+    /* ---- NEUTRALS (Slate + Paper) ---- */
+    --ink:       #14181F;
+    --slate-700: #2E3A4B;
+    --slate-500: #5A6678;
+    --slate-400: #8A94A3;
+    --slate-300: #C2C9D4;
+    --line:      #E4E1D8;
+    --paper:     #FAF8F2;  /* warm background */
+    --paper-2:   #F2EFE6;
+    --card:      #FFFFFF;
+
+    /* ---- SEMANTIC ---- */
+    --success: #2F8F63;
+    --info:    #2563C9;
+    --warning: #C8841C;
+    --danger:  #C0392B;
+
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 2px rgba(14,27,51,.06), 0 1px 3px rgba(14,27,51,.05);
+    --shadow-md: 0 8px 24px rgba(14,27,51,.08), 0 2px 6px rgba(14,27,51,.05);
+    --shadow-lg: 0 24px 60px rgba(14,27,51,.12), 0 8px 20px rgba(14,27,51,.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Archivo', -apple-system, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(201,162,75,.07), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(43,78,133,.06), transparent 55%),
+      var(--paper);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- HEADER ---------- */
+  .masthead {
+    background: var(--navy-800);
+    color: #fff;
+    padding: 64px 0 56px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 3px solid var(--brass-500);
+  }
+  .masthead::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(circle at 75% 30%, #000, transparent 70%);
+    opacity: .5;
+  }
+  .masthead .wrap { position: relative; z-index: 1; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .28em; text-transform: uppercase;
+    color: var(--brass-300); font-weight: 600; margin-bottom: 18px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .eyebrow::before { content:""; width: 36px; height: 1px; background: var(--brass-500); display:inline-block; }
+  .masthead h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(34px, 5vw, 58px);
+    line-height: 1.04;
+    letter-spacing: -.01em;
+    max-width: 16ch;
+  }
+  .masthead h1 em { font-style: italic; color: var(--brass-300); }
+  .masthead p {
+    margin-top: 22px; max-width: 60ch; color: #C3CCDC; font-size: 16px;
+  }
+  .meta-row {
+    margin-top: 34px; display: flex; flex-wrap: wrap; gap: 14px;
+  }
+  .chip {
+    border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.04);
+    padding: 7px 14px; border-radius: 100px; font-size: 12.5px;
+    color: #DDE5F0; letter-spacing: .02em;
+  }
+  .chip b { color: #fff; font-weight: 600; }
+
+  /* ---------- SECTION ---------- */
+  section { padding: 64px 0; }
+  .sec-head { margin-bottom: 38px; max-width: 70ch; }
+  .sec-num {
+    font-family: 'Fraunces', serif; font-size: 13px; color: var(--brass-700);
+    font-weight: 600; letter-spacing: .15em;
+  }
+  .sec-head h2 {
+    font-family: 'Fraunces', serif; font-weight: 600;
+    font-size: clamp(26px, 3.4vw, 38px); color: var(--navy-800);
+    line-height: 1.12; margin: 8px 0 12px; letter-spacing: -.01em;
+  }
+  .sec-head p { color: var(--slate-500); font-size: 15.5px; max-width: 62ch; }
+
+  .divider { height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+
+  /* ---------- COLOR PALETTE ---------- */
+  .palette-group { margin-bottom: 30px; }
+  .palette-label {
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--slate-400); font-weight: 600; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .palette-label span { height:1px; flex:1; background: var(--line); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .swatch {
+    border-radius: var(--radius-sm); overflow: hidden;
+    box-shadow: var(--shadow-sm); border: 1px solid var(--line); background: var(--card);
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .swatch:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .swatch .fill { height: 78px; display:flex; align-items:flex-end; padding: 10px; }
+  .swatch .fill .role { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity:.9; }
+  .swatch .info { padding: 10px 12px 12px; }
+  .swatch .name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .swatch .hex { font-size: 12px; color: var(--slate-400); font-family: 'Archivo'; letter-spacing: .04em; margin-top: 2px; }
+
+  /* ---------- TYPOGRAPHY ---------- */
+  .type-grid { display: grid; gap: 2px; background: var(--line); border:1px solid var(--line); border-radius: var(--radius); overflow:hidden; }
+  .type-row { background: var(--card); padding: 20px 24px; display:flex; align-items:baseline; justify-content:space-between; gap: 20px; flex-wrap: wrap; }
+  .type-sample { color: var(--navy-800); }
+  .type-meta { font-size: 12px; color: var(--slate-400); text-align:right; white-space: nowrap; }
+  .t-display { font-family:'Fraunces',serif; font-weight:600; font-size: 40px; line-height:1; }
+  .t-h1 { font-family:'Fraunces',serif; font-weight:600; font-size: 30px; }
+  .t-h2 { font-family:'Fraunces',serif; font-weight:500; font-size: 23px; }
+  .t-body { font-family:'Archivo'; font-weight:400; font-size: 16px; }
+  .t-small { font-family:'Archivo'; font-weight:500; font-size: 13px; letter-spacing:.04em; }
+  .t-eyebrow { font-family:'Archivo'; font-weight:600; font-size: 11px; letter-spacing:.22em; text-transform:uppercase; color: var(--brass-700); }
+
+  /* ---------- APP FLOW ---------- */
+  .flow-track { margin-top: 10px; }
+  .flow-lane-label {
+    display:inline-flex; align-items:center; gap:10px;
+    font-size: 12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+    padding: 6px 14px; border-radius: 100px; margin-bottom: 22px;
+  }
+  .lane-guest { background: var(--navy-100); color: var(--navy-700); }
+  .lane-admin { background: var(--brass-100); color: var(--brass-700); }
+
+  .screens { display:flex; gap: 18px; flex-wrap: wrap; align-items: stretch; }
+  .screen {
+    flex: 1 1 200px; min-width: 195px; max-width: 250px;
+    background: var(--card); border:1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow-sm);
+    overflow: hidden; display:flex; flex-direction:column;
+    position: relative; transition: transform .25s, box-shadow .25s;
+  }
+  .screen:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+  .screen .bar {
+    background: var(--navy-800); height: 30px; display:flex; align-items:center; padding: 0 12px; gap: 6px;
+  }
+  .screen .bar .dot { width:7px; height:7px; border-radius:50%; background: rgba(255,255,255,.32); }
+  .screen .bar .url { margin-left: 8px; font-size: 10px; color: #AEB9CC; font-family:'Archivo'; letter-spacing:.02em; }
+  .screen .body { padding: 14px; flex:1; display:flex; flex-direction:column; gap: 9px; }
+  .screen .stitle { font-family:'Fraunces',serif; font-weight:600; font-size: 16px; color: var(--navy-800); }
+  .screen .sdesc { font-size: 11.5px; color: var(--slate-500); line-height:1.45; }
+  /* wireframe blocks */
+  .wf { display:flex; flex-direction:column; gap:6px; margin-top: 4px; }
+  .wf-hero { height: 30px; border-radius:5px; background: linear-gradient(110deg, var(--navy-700), var(--navy-600)); }
+  .wf-line { height: 7px; border-radius: 4px; background: var(--paper-2); }
+  .wf-line.short { width: 55%; }
+  .wf-line.accent { background: var(--brass-300); width: 40%; height: 9px; }
+  .wf-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:5px; }
+  .wf-cell { height: 22px; border-radius:4px; background: var(--paper-2); border:1px solid var(--line); }
+  .wf-cell.gold { background: var(--brass-100); border-color: var(--brass-300); }
+  .wf-cell.navy { background: var(--navy-100); border-color: #C4D0E4; }
+  .wf-row { display:flex; gap:5px; align-items:center; }
+  .wf-pill { height: 14px; border-radius:100px; background: var(--brass-100); border:1px solid var(--brass-300); flex:0 0 46px; }
+  .wf-pill.ghost { background: var(--paper-2); border-color: var(--line); }
+  .wf-btn { height: 16px; border-radius:5px; background: var(--brass-500); width: 64px; }
+  .wf-field { height: 16px; border-radius:4px; background: var(--paper-2); border:1px solid var(--line); }
+  .wf-doc { display:flex; align-items:center; gap:6px; padding:5px 7px; border:1px solid var(--line); border-radius:5px; background: var(--paper); }
+  .wf-doc .ic { width:14px; height:14px; border-radius:3px; background: var(--danger); opacity:.85; }
+  .wf-doc .nm { flex:1; height:6px; border-radius:3px; background: var(--paper-2); }
+  .wf-doc .dl { width:18px; height:10px; border-radius:3px; background: var(--navy-700); }
+  .tagrow { display:flex; gap:5px; margin-top:auto; }
+  .tag { font-size: 9.5px; padding: 2px 7px; border-radius: 100px; font-weight:600; letter-spacing:.03em; }
+  .tag-guest { background: var(--navy-100); color: var(--navy-700); }
+  .tag-admin { background: var(--brass-100); color: var(--brass-700); }
+
+  .flow-connector {
+    text-align:center; color: var(--slate-300); font-size: 22px; margin: 26px 0 18px;
+    letter-spacing: .5em;
+  }
+
+  /* Branch grid for sub-pages */
+  .branch-note {
+    margin: 16px 0 4px; font-size: 12.5px; color: var(--slate-500); display:flex; align-items:center; gap:8px;
+  }
+  .branch-note::before { content:""; width:18px; height:1px; background: var(--brass-500); }
+
+  /* ---------- COMPONENTS ---------- */
+  .comp-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 18px; }
+  .comp-card { background: var(--card); border:1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow-sm); }
+  .comp-card h4 { font-family:'Fraunces',serif; font-size: 17px; color: var(--navy-800); margin-bottom:4px; font-weight:600; }
+  .comp-card .hint { font-size: 12px; color: var(--slate-400); margin-bottom: 16px; }
+  .demo { display:flex; flex-wrap:wrap; gap: 10px; align-items:center; }
+  .btn { font-family:'Archivo'; font-weight:600; font-size: 13.5px; border:none; border-radius: 8px; padding: 10px 18px; cursor:pointer; transition: all .2s; }
+  .btn-primary { background: var(--navy-800); color:#fff; }
+  .btn-primary:hover { background: var(--navy-700); }
+  .btn-accent { background: var(--brass-500); color: var(--navy-900); }
+  .btn-accent:hover { background: var(--brass-700); color:#fff; }
+  .btn-ghost { background: transparent; color: var(--navy-800); border:1.5px solid var(--navy-800); }
+  .btn-ghost:hover { background: var(--navy-800); color:#fff; }
+  .badge { font-size: 11px; font-weight:600; padding: 4px 11px; border-radius: 100px; letter-spacing:.03em; }
+  .b-it { background: var(--navy-100); color: var(--navy-700); }
+  .b-int { background: var(--brass-100); color: var(--brass-700); }
+  .b-ok { background: #E2F1EA; color: var(--success); }
+  .b-warn { background: #FBEFD9; color: var(--warning); }
+  .demo-card { border:1px solid var(--line); border-radius: 10px; overflow:hidden; width: 100%; }
+  .demo-card .top { height: 64px; background: linear-gradient(120deg, var(--navy-700), var(--navy-600)); }
+  .demo-card .cnt { padding: 12px 14px; }
+  .demo-card .cnt .l1 { font-family:'Fraunces',serif; font-weight:600; color: var(--navy-800); font-size:15px; }
+  .demo-card .cnt .l2 { font-size:12px; color: var(--slate-400); margin-top:2px; }
+  .nav-demo { display:flex; align-items:center; gap:20px; background: var(--navy-800); padding: 12px 18px; border-radius: 10px; }
+  .nav-demo .logo { font-family:'Fraunces',serif; font-weight:700; color:#fff; font-size:15px; }
+  .nav-demo .logo span { color: var(--brass-300); }
+  .nav-demo .links { display:flex; gap:14px; margin-left:auto; }
+  .nav-demo .links a { color:#C3CCDC; font-size:12px; text-decoration:none; }
+  .nav-demo .links a:hover { color: var(--brass-300); }
+
+  /* ---------- PRINCIPLES ---------- */
+  .principles { display:grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 16px; }
+  .principle { background: var(--card); border:1px solid var(--line); border-left: 3px solid var(--brass-500); border-radius: var(--radius-sm); padding: 18px 20px; }
+  .principle .pn { font-family:'Fraunces',serif; color: var(--brass-700); font-size: 14px; font-weight:600; }
+  .principle h4 { color: var(--navy-800); font-size: 15px; margin: 4px 0 6px; font-weight:600; }
+  .principle p { font-size: 13px; color: var(--slate-500); line-height:1.55; }
+
+  /* ---------- FOOTER ---------- */
+  footer { background: var(--navy-900); color: #9FB0C9; padding: 40px 0; margin-top: 40px; border-top: 3px solid var(--brass-500); }
+  footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; align-items:center; }
+  footer .brand { font-family:'Fraunces',serif; color:#fff; font-size: 17px; font-weight:600; }
+  footer .brand span { color: var(--brass-300); }
+  footer .note { font-size: 12.5px; }
+
+  /* load animation */
+  .reveal { opacity:0; transform: translateY(14px); animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise { to { opacity:1; transform:none; } }
+
+  @media (max-width: 640px) {
+    .screen { max-width: 100%; }
+    .type-row { flex-direction:column; align-items:flex-start; gap:8px; }
+    .type-meta { text-align:left; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== MASTHEAD ===================== -->
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow reveal">UI / UX Design System &amp; App Flow</div>
+    <h1 class="reveal" style="animation-delay:.05s">Web Company Profile<br><em>PT. Kreasindo Graha Persada</em></h1>
+    <p class="reveal" style="animation-delay:.12s">Panduan alur antarmuka dan sistem desain untuk website korporat KGP — menyeimbangkan kesan terpercaya (instansi pemerintah &amp; militer) dengan sensibilitas material-arsitektural (divisi interior).</p>
+    <div class="meta-row reveal" style="animation-delay:.18s">
+      <span class="chip">Arah desain: <b>Editorial · Arsitektural · Premium</b></span>
+      <span class="chip">Display: <b>Fraunces</b></span>
+      <span class="chip">Body: <b>Archivo</b></span>
+      <span class="chip">2 Divisi: <b>IT &amp; Interior</b></span>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== 1. COLOR PALETTE ===================== -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">01 — FONDASI VISUAL</div>
+      <h2>Color Palette Profesional</h2>
+      <p>Palet dibangun dari <strong>navy dalam</strong> sebagai warna brand (otoritas &amp; kepercayaan), <strong>brass/emas</strong> sebagai aksen (premium &amp; arsitektural), serta <strong>netral hangat (paper + slate)</strong> agar nyaman dibaca dan tidak terasa kaku korporat.</p>
+    </div>
+
+    <div class="palette-group">
+      <div class="palette-label">Brand — Navy <span></span></div>
+      <div class="swatches">
+        <div class="swatch reveal"><div class="fill" style="background:#0E1B33"><span class="role" style="color:#fff">Darkest</span></div><div class="info"><div class="name">Navy 900</div><div class="hex">#0E1B33</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.04s"><div class="fill" style="background:#16284A"><span class="role" style="color:#fff">Primary</span></div><div class="info"><div class="name">Navy 800 · Brand</div><div class="hex">#16284A</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.08s"><div class="fill" style="background:#1F3A66"><span class="role" style="color:#fff">Hover/Deep</span></div><div class="info"><div class="name">Navy 700</div><div class="hex">#1F3A66</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.12s"><div class="fill" style="background:#2B4E85"><span class="role" style="color:#fff">Surface</span></div><div class="info"><div class="name">Navy 600</div><div class="hex">#2B4E85</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.16s"><div class="fill" style="background:#DDE5F0"><span class="role" style="color:#1F3A66">Tint</span></div><div class="info"><div class="name">Navy 100</div><div class="hex">#DDE5F0</div></div></div>
+      </div>
+    </div>
+
+    <div class="palette-group">
+      <div class="palette-label">Aksen — Brass / Gold <span></span></div>
+      <div class="swatches">
+        <div class="swatch reveal"><div class="fill" style="background:#9C7A22"><span class="role" style="color:#fff">Deep</span></div><div class="info"><div class="name">Brass 700</div><div class="hex">#9C7A22</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.04s"><div class="fill" style="background:#C9A24B"><span class="role" style="color:#3a2e0a">Accent</span></div><div class="info"><div class="name">Brass 500 · Aksen</div><div class="hex">#C9A24B</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.08s"><div class="fill" style="background:#E3C677"><span class="role" style="color:#5a4310">Light</span></div><div class="info"><div class="name">Brass 300</div><div class="hex">#E3C677</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.12s"><div class="fill" style="background:#F6ECCF"><span class="role" style="color:#9C7A22">Tint</span></div><div class="info"><div class="name">Brass 100</div><div class="hex">#F6ECCF</div></div></div>
+      </div>
+    </div>
+
+    <div class="palette-group">
+      <div class="palette-label">Netral — Paper &amp; Slate <span></span></div>
+      <div class="swatches">
+        <div class="swatch reveal"><div class="fill" style="background:#14181F"><span class="role" style="color:#fff">Text</span></div><div class="info"><div class="name">Ink</div><div class="hex">#14181F</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.03s"><div class="fill" style="background:#2E3A4B"><span class="role" style="color:#fff">Heading</span></div><div class="info"><div class="name">Slate 700</div><div class="hex">#2E3A4B</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.06s"><div class="fill" style="background:#5A6678"><span class="role" style="color:#fff">Body</span></div><div class="info"><div class="name">Slate 500</div><div class="hex">#5A6678</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.09s"><div class="fill" style="background:#C2C9D4"><span class="role" style="color:#2E3A4B">Border</span></div><div class="info"><div class="name">Slate 300</div><div class="hex">#C2C9D4</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.12s"><div class="fill" style="background:#F2EFE6"><span class="role" style="color:#5A6678">Surface</span></div><div class="info"><div class="name">Paper 2</div><div class="hex">#F2EFE6</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.15s"><div class="fill" style="background:#FAF8F2;border-bottom:1px solid #E4E1D8"><span class="role" style="color:#8A94A3">BG</span></div><div class="info"><div class="name">Paper</div><div class="hex">#FAF8F2</div></div></div>
+      </div>
+    </div>
+
+    <div class="palette-group">
+      <div class="palette-label">Semantik — Status <span></span></div>
+      <div class="swatches">
+        <div class="swatch reveal"><div class="fill" style="background:#2F8F63"><span class="role" style="color:#fff">Success</span></div><div class="info"><div class="name">Sukses</div><div class="hex">#2F8F63</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.04s"><div class="fill" style="background:#2563C9"><span class="role" style="color:#fff">Info</span></div><div class="info"><div class="name">Info</div><div class="hex">#2563C9</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.08s"><div class="fill" style="background:#C8841C"><span class="role" style="color:#fff">Warning</span></div><div class="info"><div class="name">Peringatan</div><div class="hex">#C8841C</div></div></div>
+        <div class="swatch reveal" style="animation-delay:.12s"><div class="fill" style="background:#C0392B"><span class="role" style="color:#fff">Danger</span></div><div class="info"><div class="name">Bahaya</div><div class="hex">#C0392B</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<!-- ===================== 2. TYPOGRAPHY ===================== -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">02 — FONDASI VISUAL</div>
+      <h2>Sistem Tipografi</h2>
+      <p>Pasangan <strong>Fraunces</strong> (serif display dengan karakter — kesan editorial &amp; premium untuk judul) dan <strong>Archivo</strong> (grotesque bersih &amp; mudah dibaca untuk body &amp; UI).</p>
+    </div>
+    <div class="type-grid">
+      <div class="type-row"><div class="type-sample t-display">Kreasindo Graha Persada</div><div class="type-meta">Fraunces · 600 · Display / Hero<br>40–58px</div></div>
+      <div class="type-row"><div class="type-sample t-h1">Solusi IT &amp; Interior Terpadu</div><div class="type-meta">Fraunces · 600 · Heading 1<br>30px</div></div>
+      <div class="type-row"><div class="type-sample t-h2">Pengalaman 37+ Proyek</div><div class="type-meta">Fraunces · 500 · Heading 2<br>23px</div></div>
+      <div class="type-row"><div class="type-sample t-body">Melayani instansi pemerintah, militer, dan korporasi dengan standar profesional sejak 2016.</div><div class="type-meta">Archivo · 400 · Body<br>16px</div></div>
+      <div class="type-row"><div class="type-sample t-small">Tombol · Label · Navigasi · Caption</div><div class="type-meta">Archivo · 500 · UI<br>13px</div></div>
+      <div class="type-row"><div class="type-sample t-eyebrow">Divisi Teknologi Informasi</div><div class="type-meta">Archivo · 600 · Eyebrow<br>11px · tracking .22em</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<!-- ===================== 3. APP FLOW — GUEST ===================== -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">03 — APP FLOW</div>
+      <h2>Alur Antarmuka — Pengunjung</h2>
+      <p>Perjalanan visual pengunjung dari halaman masuk hingga konversi (download dokumen / kirim pesan). Setiap layar menampilkan struktur UI utamanya.</p>
+    </div>
+
+    <div class="flow-track">
+      <div class="flow-lane-label lane-guest">● Jalur Pengunjung (Publik)</div>
+
+      <!-- Row 1: Entry -->
+      <div class="screens">
+        <div class="screen reveal">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">/</span></div>
+          <div class="body">
+            <div class="stitle">Beranda</div>
+            <div class="sdesc">Hero + tagline, counter pencapaian, logo klien, CTA layanan.</div>
+            <div class="wf">
+              <div class="wf-hero"></div>
+              <div class="wf-line accent"></div>
+              <div class="wf-line"></div>
+              <div class="wf-line short"></div>
+              <div class="wf-grid"><div class="wf-cell navy"></div><div class="wf-cell"></div><div class="wf-cell gold"></div></div>
+            </div>
+            <div class="tagrow"><span class="tag tag-guest">Entry Point</span></div>
+          </div>
+        </div>
+
+        <div class="screen reveal" style="animation-delay:.05s">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">/tentang</span></div>
+          <div class="body">
+            <div class="stitle">Tentang Kami</div>
+            <div class="sdesc">Profil, visi-misi, struktur direksi, legalitas perusahaan.</div>
+            <div class="wf">
+              <div class="wf-line accent"></div>
+              <div class="wf-line"></div><div class="wf-line"></div>
+              <div class="wf-line short"></div>
+              <div class="wf-grid"><div class="wf-cell"></div><div class="wf-cell"></div><div class="wf-cell"></div></div>
+            </div>
+            <div class="tagrow"><span class="tag tag-guest">Kredibilitas</span></div>
+          </div>
+        </div>
+
+        <div class="screen reveal" style="animation-delay:.1s">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">/layanan</span></div>
+          <div class="body">
+            <div class="stitle">Layanan</div>
+            <div class="sdesc">Dua tab divisi: IT &amp; Interior. Kartu layanan per kategori.</div>
+            <div class="wf">
+              <div class="wf-row"><div class="wf-pill"></div><div class="wf-pill ghost"></div></div>
+              <div class="wf-grid"><div class="wf-cell navy"></div><div class="wf-cell navy"></div><div class="wf-cell navy"></div></div>
+              <div class="wf-grid"><div class="wf-cell gold"></div><div class="wf-cell gold"></div><div class="wf-cell gold"></div></div>
+            </div>
+            <div class="tagrow"><span class="tag tag-guest">2 Divisi</span></div>
+          </div>
+        </div>
+
+        <div class="screen reveal" style="animation-delay:.15s">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">/portofolio</span></div>
+          <div class="body">
+            <div class="stitle">Portofolio</div>
+            <div class="sdesc">37+ proyek, filter IT / Interior / Sipil, kartu proyek.</div>
+            <div class="wf">
+              <div class="wf-row"><div class="wf-pill"></div><div class="wf-pill ghost"></div><div class="wf-pill ghost"></div></div>
+              <div class="wf-grid"><div class="wf-cell"></div><div class="wf-cell"></div><div class="wf-cell"></div></div>
+              <div class="wf-grid"><div class="wf-cell"></div><div class="wf-cell"></div><div class="wf-cell"></div></div>
+            </div>
+            <div class="tagrow"><span class="tag tag-guest">Bukti Karya</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-connector">↓</div>
+
+      <!-- Row 2: Conversion screens -->
+      <div class="screens">
+        <div class="screen reveal">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">/klien</span></div>
+          <div class="body">
+            <div class="stitle">Klien Kami</div>
+            <div class="sdesc">Grid logo per kategori: Militer · Pemerintah · BUMN · Swasta.</div>
+            <div class="wf">
+              <div class="wf-grid"><div class="wf-cell"></div><div class="wf-cell"></div><div class="wf-cell"></div></div>
+              <div class="wf-grid"><div class="wf-cell"></div><div class="wf-cell"></div><div class="wf-cell"></div></div>
+            </div>
+            <div class="tagrow"><span class="tag tag-guest">Social Proof</span></div>
+          </div>
+        </div>
+
+        <div class="screen reveal" style="animation-delay:.05s">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">/galeri</span></div>
+          <div class="body">
+            <div class="stitle">Galeri</div>
+            <div class="sdesc">Album foto per divisi, tampilan grid, lightbox saat diklik.</div>
+            <div class="wf">
+              <div class="wf-grid"><div class="wf-cell gold"></div><div class="wf-cell"></div><div class="wf-cell navy"></div></div>
+              <div class="wf-grid"><div class="wf-cell"></div><div class="wf-cell gold"></div><div class="wf-cell"></div></div>
+            </div>
+            <div class="tagrow"><span class="tag tag-guest">Visual</span></div>
+          </div>
+        </div>
+
+        <div class="screen reveal" style="animation-delay:.1s">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">/dokumen</span></div>
+          <div class="body">
+            <div class="stitle">Dokumen</div>
+            <div class="sdesc">Unduh PDF legal: SBU, SIUP, SIUJK, NIB. Filter kategori.</div>
+            <div class="wf">
+              <div class="wf-doc"><div class="ic"></div><div class="nm"></div><div class="dl"></div></div>
+              <div class="wf-doc"><div class="ic"></div><div class="nm"></div><div class="dl"></div></div>
+              <div class="wf-doc"><div class="ic"></div><div class="nm"></div><div class="dl"></div></div>
+            </div>
+            <div class="tagrow"><span class="tag tag-guest">Konversi</span></div>
+          </div>
+        </div>
+
+        <div class="screen reveal" style="animation-delay:.15s">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">/kontak</span></div>
+          <div class="body">
+            <div class="stitle">Kontak</div>
+            <div class="sdesc">Form pesan (nama, email, perusahaan), peta lokasi Depok.</div>
+            <div class="wf">
+              <div class="wf-field"></div>
+              <div class="wf-field"></div>
+              <div class="wf-field" style="height:30px"></div>
+              <div class="wf-btn"></div>
+            </div>
+            <div class="tagrow"><span class="tag tag-guest">Konversi</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<!-- ===================== 4. APP FLOW — ADMIN ===================== -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">04 — APP FLOW</div>
+      <h2>Alur Antarmuka — Admin (CMS)</h2>
+      <p>Jalur terautentikasi melalui URL custom <strong>/kgp-panel/masuk</strong>. Tema admin lebih padat-data (dense) namun tetap memakai palet yang sama untuk konsistensi brand.</p>
+    </div>
+
+    <div class="flow-track">
+      <div class="flow-lane-label lane-admin">● Jalur Admin (Terautentikasi)</div>
+
+      <div class="screens">
+        <div class="screen reveal">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">/kgp-panel/masuk</span></div>
+          <div class="body">
+            <div class="stitle">Login Admin</div>
+            <div class="sdesc">URL custom, rate-limit 5x/menit, hanya role admin.</div>
+            <div class="wf" style="padding-top:8px">
+              <div class="wf-line accent" style="margin:0 auto"></div>
+              <div class="wf-field"></div>
+              <div class="wf-field"></div>
+              <div class="wf-btn" style="width:100%;background:var(--navy-800)"></div>
+            </div>
+            <div class="tagrow"><span class="tag tag-admin">Gerbang Aman</span></div>
+          </div>
+        </div>
+
+        <div class="screen reveal" style="animation-delay:.05s">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">/dashboard</span></div>
+          <div class="body">
+            <div class="stitle">Dashboard</div>
+            <div class="sdesc">Statistik ringkas: proyek, klien, berita, dokumen, pesan baru.</div>
+            <div class="wf">
+              <div class="wf-grid"><div class="wf-cell navy"></div><div class="wf-cell gold"></div><div class="wf-cell navy"></div></div>
+              <div class="wf-hero" style="height:24px;background:var(--paper-2)"></div>
+              <div class="wf-line"></div><div class="wf-line short"></div>
+            </div>
+            <div class="tagrow"><span class="tag tag-admin">Ringkasan</span></div>
+          </div>
+        </div>
+
+        <div class="screen reveal" style="animation-delay:.1s">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">/portofolio</span></div>
+          <div class="body">
+            <div class="stitle">Kelola Konten</div>
+            <div class="sdesc">Tabel data + aksi CRUD. Upload multi-foto, toggle aktif.</div>
+            <div class="wf">
+              <div class="wf-row"><div class="wf-line" style="flex:1"></div><div class="wf-btn" style="width:38px;height:13px"></div></div>
+              <div class="wf-field"></div><div class="wf-field"></div><div class="wf-field"></div>
+            </div>
+            <div class="tagrow"><span class="tag tag-admin">CRUD</span></div>
+          </div>
+        </div>
+
+        <div class="screen reveal" style="animation-delay:.15s">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">publik ter-update</span></div>
+          <div class="body">
+            <div class="stitle">Hasil Tayang</div>
+            <div class="sdesc">Perubahan admin langsung tampil di halaman publik (SSR).</div>
+            <div class="wf">
+              <div class="wf-hero"></div>
+              <div class="wf-line accent"></div>
+              <div class="wf-grid"><div class="wf-cell gold"></div><div class="wf-cell navy"></div><div class="wf-cell"></div></div>
+            </div>
+            <div class="tagrow"><span class="tag tag-admin">Live</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="branch-note">Modul CMS yang dikelola admin: Layanan · Portofolio · Klien · Galeri · Berita · Dokumen · Karir · Pesan · Pengaturan</div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<!-- ===================== 5. COMPONENTS ===================== -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">05 — UI KIT</div>
+      <h2>Komponen Antarmuka</h2>
+      <p>Elemen UI inti yang konsisten di seluruh halaman, menggunakan palet &amp; tipografi di atas.</p>
+    </div>
+    <div class="comp-grid">
+      <div class="comp-card reveal">
+        <h4>Tombol</h4>
+        <div class="hint">Hierarki aksi: utama, aksen, sekunder.</div>
+        <div class="demo">
+          <button class="btn btn-primary">Hubungi Kami</button>
+          <button class="btn btn-accent">Lihat Layanan</button>
+          <button class="btn btn-ghost">Unduh Profil</button>
+        </div>
+      </div>
+
+      <div class="comp-card reveal" style="animation-delay:.05s">
+        <h4>Badge &amp; Label</h4>
+        <div class="hint">Penanda divisi &amp; status.</div>
+        <div class="demo">
+          <span class="badge b-it">Divisi IT</span>
+          <span class="badge b-int">Divisi Interior</span>
+          <span class="badge b-ok">Aktif</span>
+          <span class="badge b-warn">Segera Tutup</span>
+        </div>
+      </div>
+
+      <div class="comp-card reveal" style="animation-delay:.1s">
+        <h4>Navigasi Utama</h4>
+        <div class="hint">Navy + logo aksen brass.</div>
+        <div class="demo">
+          <div class="nav-demo">
+            <div class="logo">K<span>G</span>P</div>
+            <div class="links"><a href="#">Layanan</a><a href="#">Portofolio</a><a href="#">Kontak</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-card reveal" style="animation-delay:.15s">
+        <h4>Kartu Proyek</h4>
+        <div class="hint">Pola kartu portofolio &amp; layanan.</div>
+        <div class="demo">
+          <div class="demo-card">
+            <div class="top"></div>
+            <div class="cnt"><div class="l1">Sistem Informasi Seskoal</div><div class="l2">Divisi IT · 2019 · TNI AL</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<!-- ===================== 6. PRINCIPLES ===================== -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">06 — PRINSIP</div>
+      <h2>Prinsip Desain UI/UX</h2>
+      <p>Pedoman yang menjaga konsistensi pengalaman di seluruh halaman.</p>
+    </div>
+    <div class="principles">
+      <div class="principle reveal">
+        <div class="pn">01</div><h4>Kepercayaan Dulu</h4>
+        <p>Navy dominan + tipografi serif memberi kesan otoritatif yang dibutuhkan klien pemerintah &amp; militer.</p>
+      </div>
+      <div class="principle reveal" style="animation-delay:.05s">
+        <div class="pn">02</div><h4>Aksen yang Hemat</h4>
+        <p>Brass hanya untuk CTA &amp; sorotan penting. Aksen yang langka membuatnya terasa premium, bukan ramai.</p>
+      </div>
+      <div class="principle reveal" style="animation-delay:.1s">
+        <div class="pn">03</div><h4>Ruang Bernapas</h4>
+        <p>Latar paper hangat &amp; spasi longgar — meniru ketenangan ruang interior yang tertata.</p>
+      </div>
+      <div class="principle reveal" style="animation-delay:.15s">
+        <div class="pn">04</div><h4>Dua Divisi, Satu Bahasa</h4>
+        <p>IT (navy) &amp; Interior (brass) dibedakan lewat aksen, tetap dalam sistem visual yang sama.</p>
+      </div>
+      <div class="principle reveal" style="animation-delay:.2s">
+        <div class="pn">05</div><h4>Bukti di Depan</h4>
+        <p>Counter proyek, logo klien, &amp; dokumen legal ditonjolkan sejak beranda untuk membangun kredibilitas cepat.</p>
+      </div>
+      <div class="principle reveal" style="animation-delay:.25s">
+        <div class="pn">06</div><h4>Konsisten Publik–Admin</h4>
+        <p>Panel admin memakai palet yang sama agar pengelola merasakan brand yang utuh, bukan dua dunia berbeda.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="brand">K<span>G</span>P · UI/UX App Flow</div>
+    <div class="note">PT. Kreasindo Graha Persada — Design System v1.0 · 2026</div>
+  </div>
+</footer>
+
+</body>
+</html>
