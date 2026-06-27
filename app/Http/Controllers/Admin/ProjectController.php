@@ -12,10 +12,19 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Controller responsible for managing projects in the admin panel.
+ */
 class ProjectController extends Controller
 {
     use InteractsWithResource;
 
+    /**
+     * Display a paginated listing of the projects.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\View\View
+     */
     public function index(Request $request): View
     {
         $items = Project::query()
@@ -38,11 +47,22 @@ class ProjectController extends Controller
         return view('admin.projects.index', compact('items', 'years'));
     }
 
+    /**
+     * Show the form for creating a new project.
+     *
+     * @return \Illuminate\View\View
+     */
     public function create(): View
     {
         return view('admin.projects.form', $this->formData());
     }
 
+    /**
+     * Store a newly created project in storage.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validateData($request);
@@ -55,11 +75,24 @@ class ProjectController extends Controller
         return redirect()->route('panel.projects.index')->with('success', 'Proyek berhasil ditambahkan.');
     }
 
+    /**
+     * Show the form for editing the specified project.
+     *
+     * @param \App\Models\Project $project
+     * @return \Illuminate\View\View
+     */
     public function edit(Project $project): View
     {
         return view('admin.projects.form', ['item' => $project->load('images')] + $this->formData());
     }
 
+    /**
+     * Update the specified project in storage.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Models\Project $project
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function update(Request $request, Project $project): RedirectResponse
     {
         $data = $this->validateData($request);
@@ -72,6 +105,12 @@ class ProjectController extends Controller
         return redirect()->route('panel.projects.index')->with('success', 'Proyek berhasil diperbarui.');
     }
 
+    /**
+     * Remove the specified project from storage.
+     *
+     * @param \App\Models\Project $project
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function destroy(Project $project): RedirectResponse
     {
         $project->delete();
@@ -80,6 +119,8 @@ class ProjectController extends Controller
     }
 
     /**
+     * Retrieve data required for the project form.
+     *
      * @return array<string, mixed>
      */
     private function formData(): array
@@ -91,6 +132,13 @@ class ProjectController extends Controller
         ];
     }
 
+    /**
+     * Sync images for the given project based on the request.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Models\Project $project
+     * @return void
+     */
     private function syncImages(Request $request, Project $project): void
     {
         if (! $request->hasFile('images')) {
@@ -108,13 +156,15 @@ class ProjectController extends Controller
             ]);
         }
 
-        // Pastikan selalu ada tepat satu cover (fallback ke foto pertama).
         if ($project->images()->where('is_cover', true)->doesntExist()) {
             $project->images()->oldest('sort_order')->first()?->update(['is_cover' => true]);
         }
     }
 
     /**
+     * Validate the request data.
+     *
+     * @param \Illuminate\Http\Request $request
      * @return array<string, mixed>
      */
     private function validateData(Request $request): array

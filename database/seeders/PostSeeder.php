@@ -9,8 +9,18 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
+/**
+ * Class PostSeeder
+ *
+ * Seeds the database with initial post categories, tags, and articles.
+ */
 class PostSeeder extends Seeder
 {
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
     public function run(): void
     {
         $categories = collect([

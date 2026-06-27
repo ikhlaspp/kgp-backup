@@ -6,13 +6,22 @@ use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
- * Layer 2 — Google Gemini (2.5 Flash) with KGP grounding context.
+ * Client for Google Gemini (2.5 Flash) API integration.
  *
- * Throws {@see ChatbotException} on any failure (missing key, quota, timeout,
- * malformed response) so the orchestrator can fall back to Grok.
+ * Acts as the primary AI layer grounded with the company context.
+ * Throws ChatbotException on any failure (e.g., missing API key, quota limits,
+ * timeout, or malformed responses) to allow fallback mechanisms to take over.
  */
 class GeminiClient
 {
+    /**
+     * GeminiClient constructor.
+     *
+     * @param string|null $apiKey
+     * @param string $model
+     * @param string $endpoint
+     * @param int $timeout
+     */
     public function __construct(
         private readonly ?string $apiKey,
         private readonly string $model,
@@ -20,18 +29,30 @@ class GeminiClient
         private readonly int $timeout,
     ) {}
 
+    /**
+     * Checks if the client is properly configured with an API key.
+     *
+     * @return bool
+     */
     public function configured(): bool
     {
         return ! empty($this->apiKey);
     }
 
     /**
-     * @param  array<int, array{user: string, bot: string}>  $history  Previous exchanges, oldest first.
+     * Sends a message to the Gemini API and retrieves the response.
+     *
+     * @param string $message The current user message.
+     * @param string $systemPrompt The grounding context for the AI.
+     * @param array<int, array{user: string, bot: string}> $history Previous conversation exchanges.
+     * @return string The generated response.
+     *
+     * @throws ChatbotException
      */
     public function reply(string $message, string $systemPrompt, array $history = []): string
     {
         if (! $this->configured()) {
-            throw new ChatbotException('Gemini API key tidak dikonfigurasi.');
+            throw new ChatbotException('Gemini API key is not configured.');
         }
 
         $contents = [];
@@ -58,17 +79,17 @@ class GeminiClient
                     ],
                 ]);
         } catch (Throwable $e) {
-            throw new ChatbotException('Gemini request gagal: '.$e->getMessage(), 0, $e);
+            throw new ChatbotException('Gemini request failed: '.$e->getMessage(), 0, $e);
         }
 
         if ($response->failed()) {
-            throw new ChatbotException("Gemini mengembalikan status {$response->status()}.");
+            throw new ChatbotException("Gemini returned HTTP status {$response->status()}.");
         }
 
         $text = $response->json('candidates.0.content.parts.0.text');
 
         if (! is_string($text) || trim($text) === '') {
-            throw new ChatbotException('Gemini mengembalikan respons kosong.');
+            throw new ChatbotException('Gemini returned an empty response.');
         }
 
         return trim($text);

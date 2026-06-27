@@ -6,8 +6,18 @@ use App\Models\Service;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
+/**
+ * Class ServiceSeeder
+ *
+ * Seeds the database with initial service offerings.
+ */
 class ServiceSeeder extends Seeder
 {
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
     public function run(): void
     {
         $services = [

@@ -11,10 +11,21 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
+/**
+ * Class DocumentController
+ *
+ * Manages document resource within the admin panel.
+ */
 class DocumentController extends Controller
 {
     use InteractsWithResource;
 
+    /**
+     * Display a listing of documents.
+     *
+     * @param Request $request
+     * @return View
+     */
     public function index(Request $request): View
     {
         $items = Document::query()
@@ -29,14 +40,25 @@ class DocumentController extends Controller
         return view('admin.documents.index', compact('items'));
     }
 
+    /**
+     * Show the form for creating a new document.
+     *
+     * @return View
+     */
     public function create(): View
     {
         return view('admin.documents.form', $this->formData());
     }
 
+    /**
+     * Store a newly created document in storage.
+     *
+     * @param Request $request
+     * @return RedirectResponse
+     */
     public function store(Request $request): RedirectResponse
     {
-        $data = $this->validateData($request, fileRequired: true);
+        $data = $this->validateData($request, true);
 
         $file = $request->file('file');
         Document::create([
@@ -53,14 +75,27 @@ class DocumentController extends Controller
         return redirect()->route('panel.documents.index')->with('success', 'Dokumen berhasil ditambahkan.');
     }
 
+    /**
+     * Show the form for editing the specified document.
+     *
+     * @param Document $document
+     * @return View
+     */
     public function edit(Document $document): View
     {
         return view('admin.documents.form', ['item' => $document] + $this->formData());
     }
 
+    /**
+     * Update the specified document in storage.
+     *
+     * @param Request $request
+     * @param Document $document
+     * @return RedirectResponse
+     */
     public function update(Request $request, Document $document): RedirectResponse
     {
-        $data = $this->validateData($request, fileRequired: false);
+        $data = $this->validateData($request, false);
 
         $payload = [
             'document_category_id' => $data['category_id'] ?? null,
@@ -85,6 +120,12 @@ class DocumentController extends Controller
         return redirect()->route('panel.documents.index')->with('success', 'Dokumen berhasil diperbarui.');
     }
 
+    /**
+     * Remove the specified document from storage.
+     *
+     * @param Document $document
+     * @return RedirectResponse
+     */
     public function destroy(Document $document): RedirectResponse
     {
         if ($document->file_path) {
@@ -96,6 +137,8 @@ class DocumentController extends Controller
     }
 
     /**
+     * Get the data needed for the document form.
+     *
      * @return array<string, mixed>
      */
     private function formData(): array
@@ -106,6 +149,10 @@ class DocumentController extends Controller
     }
 
     /**
+     * Validate the document request data.
+     *
+     * @param Request $request
+     * @param bool $fileRequired
      * @return array<string, mixed>
      */
     private function validateData(Request $request, bool $fileRequired): array

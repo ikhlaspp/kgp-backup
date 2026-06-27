@@ -6,8 +6,18 @@ use App\Models\Career;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
+/**
+ * Class CareerSeeder
+ *
+ * Seeds the database with initial career and job vacancy records.
+ */
 class CareerSeeder extends Seeder
 {
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
     public function run(): void
     {
         $careers = [

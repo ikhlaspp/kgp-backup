@@ -6,22 +6,34 @@ use App\Models\Faq;
 use Illuminate\Support\Str;
 
 /**
- * Layer 1 — matches an incoming message against the active FAQ entries using a
- * lightweight keyword/word-overlap scoring heuristic (no external API call).
+ * Matches an incoming message against active FAQ entries.
+ *
+ * Utilizes a lightweight keyword and word-overlap scoring heuristic
+ * without requiring external API calls.
  */
 class FaqMatcher
 {
-    /** Indonesian/English stop words ignored during scoring. */
+    /**
+     * @var array<int, string>
+     */
     private const STOP_WORDS = [
         'yang', 'untuk', 'dari', 'dengan', 'pada', 'adalah', 'apa', 'apakah',
         'bagaimana', 'dimana', 'di', 'ke', 'dan', 'atau', 'saya', 'kami', 'anda',
         'ada', 'bisa', 'mau', 'ingin', 'tentang', 'the', 'and', 'for', 'are', 'you',
     ];
 
+    /**
+     * FaqMatcher constructor.
+     *
+     * @param int $threshold The minimum score required for a match.
+     */
     public function __construct(private readonly int $threshold = 2) {}
 
     /**
-     * Return the best-matching active FAQ, or null when nothing scores high enough.
+     * Finds the best-matching active FAQ entry.
+     *
+     * @param string $message The incoming user message.
+     * @return Faq|null The best matching FAQ or null if the score is below the threshold.
      */
     public function match(string $message): ?Faq
     {
@@ -49,27 +61,27 @@ class FaqMatcher
     }
 
     /**
-     * @param  array<int, string>  $tokens
+     * Calculates the relevance score for a given FAQ entry.
+     *
+     * @param Faq $faq The FAQ entry to score against.
+     * @param string $message The normalized user message.
+     * @param array<int, string> $tokens The filtered tokens from the user message.
+     * @return int The calculated score.
      */
     private function score(Faq $faq, string $message, array $tokens): int
     {
         $score = 0;
 
-        // Each configured keyword present in the message is a strong signal.
-        // Match on word boundaries so short keywords (e.g. "it", "me") don't
-        // match inside unrelated words ("ed-it", "reko-me-ndasikan").
         foreach ($this->splitKeywords($faq->keywords) as $keyword) {
             if ($keyword !== '' && preg_match('/\b'.preg_quote($keyword, '/').'\b/u', $message) === 1) {
                 $score += 2;
             }
         }
 
-        // Overlap between the FAQ question words and the message words.
         $questionTokens = $this->tokens($this->normalize($faq->question));
         $overlap = array_intersect($tokens, $questionTokens);
         $score += count($overlap);
 
-        // The whole question (or message) appearing verbatim is a near-certain match.
         $normalizedQuestion = $this->normalize($faq->question);
         if ($normalizedQuestion !== '' && (Str::contains($message, $normalizedQuestion) || Str::contains($normalizedQuestion, $message))) {
             $score += 5;
@@ -78,6 +90,12 @@ class FaqMatcher
         return $score;
     }
 
+    /**
+     * Normalizes a string by converting to lowercase and stripping special characters.
+     *
+     * @param string $value
+     * @return string
+     */
     private function normalize(string $value): string
     {
         $value = Str::lower($value);
@@ -87,6 +105,9 @@ class FaqMatcher
     }
 
     /**
+     * Tokenizes a normalized string, filtering out short words and stop words.
+     *
+     * @param string $normalized
      * @return array<int, string>
      */
     private function tokens(string $normalized): array
@@ -99,6 +120,9 @@ class FaqMatcher
     }
 
     /**
+     * Splits a comma-separated string of keywords into an array.
+     *
+     * @param string|null $keywords
      * @return array<int, string>
      */
     private function splitKeywords(?string $keywords): array

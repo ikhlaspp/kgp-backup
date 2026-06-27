@@ -8,11 +8,20 @@ use App\Models\Service;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
+/**
+ * Class ProjectSeeder
+ *
+ * Seeds the database with initial project records from a JSON file.
+ */
 class ProjectSeeder extends Seeder
 {
     /**
-     * Task 1.6: 37+ proyek dimuat dari database/data/projects.json
-     * agar mudah dikoreksi tanpa menyentuh kode seeder.
+     * Run the database seeds.
+     *
+     * Loads projects from the database/data/projects.json file
+     * to facilitate easy data updates without modifying the seeder code.
+     *
+     * @return void
      */
     public function run(): void
     {
@@ -55,7 +64,6 @@ class ProjectSeeder extends Seeder
                 ],
             );
 
-            // Avoid duplicating images on re-seed.
             if ($project->images()->count() === 0) {
                 for ($j = 1; $j <= 3; $j++) {
                     $project->images()->create([

@@ -9,10 +9,18 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/**
+ * Controller responsible for managing tags in the admin panel.
+ */
 class TagController extends Controller
 {
     use InteractsWithResource;
 
+    /**
+     * Display a listing of the tags.
+     *
+     * @return \Illuminate\View\View
+     */
     public function index(): View
     {
         $items = Tag::withCount('posts')->orderBy('name')->get();
@@ -20,6 +28,12 @@ class TagController extends Controller
         return view('admin.tags.index', compact('items'));
     }
 
+    /**
+     * Store a newly created tag in storage.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -32,6 +46,12 @@ class TagController extends Controller
         return redirect()->route('panel.tags.index')->with('success', 'Tag berhasil ditambahkan.');
     }
 
+    /**
+     * Remove the specified tag from storage.
+     *
+     * @param \App\Models\Tag $tag
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function destroy(Tag $tag): RedirectResponse
     {
         $tag->delete();

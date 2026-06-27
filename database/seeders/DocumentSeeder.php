@@ -7,8 +7,18 @@ use App\Models\DocumentCategory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
+/**
+ * Class DocumentSeeder
+ *
+ * Seeds the database with initial document categories and document records.
+ */
 class DocumentSeeder extends Seeder
 {
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
     public function run(): void
     {
         $categories = [

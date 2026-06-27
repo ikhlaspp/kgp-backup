@@ -7,12 +7,29 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * Class Post
+ *
+ * Represents a blog post or news article.
+ *
+ * @package App\Models
+ */
 class Post extends Model
 {
     use SoftDeletes;
 
+    /**
+     * The attributes that aren't mass assignable.
+     *
+     * @var array<string>|bool
+     */
     protected $guarded = [];
 
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -22,6 +39,8 @@ class Post extends Model
     }
 
     /**
+     * Get the category that the post belongs to.
+     *
      * @return BelongsTo<PostCategory, $this>
      */
     public function category(): BelongsTo
@@ -30,6 +49,8 @@ class Post extends Model
     }
 
     /**
+     * Get the user that authored the post.
+     *
      * @return BelongsTo<User, $this>
      */
     public function author(): BelongsTo
@@ -38,6 +59,8 @@ class Post extends Model
     }
 
     /**
+     * Get the tags associated with the post.
+     *
      * @return BelongsToMany<Tag, $this>
      */
     public function tags(): BelongsToMany

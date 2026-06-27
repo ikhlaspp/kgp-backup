@@ -12,23 +12,40 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+/**
+ * Class AuthController
+ *
+ * Handles admin authentication including login, logout, and rate limiting.
+ */
 class AuthController extends Controller
 {
     /**
-     * Maksimum percobaan gagal sebelum akun dikunci.
+     * Maximum failed login attempts before lockout.
      */
     private const MAX_ATTEMPTS = 5;
 
     /**
-     * Durasi kunci (detik) setelah gagal berulang — 15 menit.
+     * Lockout duration in seconds (15 minutes).
      */
     private const LOCKOUT_SECONDS = 900;
 
+    /**
+     * Show the login form.
+     *
+     * @return View
+     */
     public function show(): View
     {
         return view('admin.auth.login');
     }
 
+    /**
+     * Attempt to log the user in.
+     *
+     * @param Request $request
+     * @return RedirectResponse
+     * @throws ValidationException
+     */
     public function attempt(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
@@ -69,6 +86,12 @@ class AuthController extends Controller
         return redirect()->intended(route('panel.dashboard'));
     }
 
+    /**
+     * Log the user out of the application.
+     *
+     * @param Request $request
+     * @return RedirectResponse
+     */
     public function logout(Request $request): RedirectResponse
     {
         ActivityLog::record('logout', 'Keluar dari panel', Auth::id(), $request);
@@ -81,7 +104,11 @@ class AuthController extends Controller
     }
 
     /**
-     * Tolak bila percobaan login sudah melewati batas (kunci 15 menit).
+     * Ensure the login request is not rate limited.
+     *
+     * @param Request $request
+     * @return void
+     * @throws ValidationException
      */
     private function ensureIsNotRateLimited(Request $request): void
     {
@@ -98,7 +125,10 @@ class AuthController extends Controller
     }
 
     /**
-     * Kunci throttle per kombinasi email + IP.
+     * Get the rate limiting throttle key for the request.
+     *
+     * @param Request $request
+     * @return string
      */
     private function throttleKey(Request $request): string
     {

@@ -12,8 +12,18 @@ use App\Models\Post;
 use App\Models\Project;
 use Illuminate\View\View;
 
+/**
+ * Class DashboardController
+ *
+ * Handles the display of the admin dashboard including statistics and recent activity.
+ */
 class DashboardController extends Controller
 {
+    /**
+     * Display the admin dashboard.
+     *
+     * @return View
+     */
     public function index(): View
     {
         $stats = [

@@ -8,8 +8,19 @@ use App\Models\ChatLog;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/**
+ * Class ChatLogController
+ *
+ * Manages chat log conversations in the admin panel.
+ */
 class ChatLogController extends Controller
 {
+    /**
+     * Display a listing of chat conversations.
+     *
+     * @param Request $request
+     * @return View
+     */
     public function index(Request $request): View
     {
         $conversations = ChatConversation::query()
@@ -22,6 +33,12 @@ class ChatLogController extends Controller
         return view('admin.chat-logs.index', compact('conversations'));
     }
 
+    /**
+     * Display the specified chat conversation.
+     *
+     * @param ChatConversation $conversation
+     * @return View
+     */
     public function show(ChatConversation $conversation): View
     {
         $messages = $conversation->logs()

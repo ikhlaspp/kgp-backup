@@ -18,13 +18,15 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * Controller responsible for rendering the public-facing pages of the website.
+ */
 class PageController extends Controller
 {
     /**
-     * Beranda (/).
+     * Display the home page with statistics, featured projects, divisions, and active clients.
      *
-     * Task 3.3: $featured bersumber dari DB (proyek is_active + is_featured).
-     * Task 2.1: $stats & $clients kini juga sinkron dari DB.
+     * @return \Illuminate\View\View
      */
     public function home(): View
     {
@@ -83,7 +85,6 @@ class PageController extends Controller
             ])
             ->all();
 
-        // JSON-LD Organization (Task 4.4) — data dari settings.
         $org = Setting::query()
             ->whereIn('group', ['general', 'contact', 'social'])
             ->pluck('value', 'key');
@@ -92,8 +93,9 @@ class PageController extends Controller
     }
 
     /**
-     * sitemap.xml (Task 4.4): rute statis publik + konten dinamis
-     * (layanan, proyek, galeri, berita published).
+     * Generate an XML sitemap comprising static routes and dynamic content.
+     *
+     * @return \Illuminate\Http\Response
      */
     public function sitemap(): Response
     {
@@ -167,10 +169,9 @@ class PageController extends Controller
     }
 
     /**
-     * Tentang Kami (/tentang).
+     * Display the 'About Us' page containing company profile, directors, and legalities.
      *
-     * Profil perusahaan (sejarah, visi, misi) dibaca dari Setting — sumber yang
-     * sama dipakai chatbot (KgpContext). Direksi & legalitas masih dummy (Task 2.1).
+     * @return \Illuminate\View\View
      */
     public function about(): View
     {
@@ -211,8 +212,9 @@ class PageController extends Controller
     }
 
     /**
-     * Label divisi untuk tab/judul section (Task 2.3).
-     * Sesuai enum kolom services.division (it, interior, me).
+     * Labels for service divisions used in tabs or section headings.
+     *
+     * @var array<string, string>
      */
     private const DIVISION_LABELS = [
         'it' => 'Divisi IT',
@@ -221,10 +223,9 @@ class PageController extends Controller
     ];
 
     /**
-     * Layanan (/layanan).
+     * Display the services list, filtered by active status and grouped by division.
      *
-     * Task 2.3: hanya layanan is_active, dikelompokkan per divisi,
-     * diurutkan sort_order. Tab divisi dirender dinamis dari data.
+     * @return \Illuminate\View\View
      */
     public function services(): View
     {
@@ -234,7 +235,6 @@ class PageController extends Controller
             ->get()
             ->groupBy('division');
 
-        // Pertahankan urutan label, sisakan hanya divisi yang punya layanan aktif.
         $divisions = array_filter(
             self::DIVISION_LABELS,
             fn (string $key) => $services->has($key),
@@ -245,9 +245,10 @@ class PageController extends Controller
     }
 
     /**
-     * Detail layanan (/layanan/{slug}).
+     * Display details of a specific active service.
      *
-     * Task 2.3: hanya layanan is_active yang dapat diakses publik.
+     * @param string $slug
+     * @return \Illuminate\View\View
      */
     public function serviceShow(string $slug): View
     {
@@ -260,8 +261,9 @@ class PageController extends Controller
     }
 
     /**
-     * Label divisi proyek untuk tombol filter (Task 2.4).
-     * Sesuai enum kolom projects.division (it, interior, sipil).
+     * Labels for project divisions used for filtering.
+     *
+     * @var array<string, string>
      */
     private const PROJECT_DIVISION_LABELS = [
         'it' => 'Divisi IT',
@@ -270,18 +272,15 @@ class PageController extends Controller
     ];
 
     /**
-     * Portofolio (/portofolio).
+     * Display the portfolio with server-side filtering and pagination.
      *
-     * Task 2.4: daftar proyek is_active + filter divisi/tahun/pencarian.
-     * Penyaringan dilakukan server-side via query string (divisi/tahun/cari)
-     * dengan pagination agar query tetap ringan saat data proyek bertambah.
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\View\View
      */
     public function portfolio(Request $request): View
     {
         $base = Project::query()->where('is_active', true);
 
-        // Tombol filter & dropdown tahun dihitung dari seluruh proyek aktif,
-        // bukan dari halaman yang sedang tampil.
         $activeDivisions = (clone $base)->distinct()->pluck('division');
         $divisions = array_filter(
             self::PROJECT_DIVISION_LABELS,
@@ -291,7 +290,6 @@ class PageController extends Controller
 
         $years = (clone $base)->whereNotNull('year')->distinct()->orderByDesc('year')->pluck('year');
 
-        // Abaikan nilai divisi di luar daftar yang dikenal.
         $division = (string) $request->query('divisi', '');
         $division = isset(self::PROJECT_DIVISION_LABELS[$division]) ? $division : '';
 
@@ -308,9 +306,10 @@ class PageController extends Controller
     }
 
     /**
-     * Detail proyek (/portofolio/{slug}).
+     * Display details of an active project.
      *
-     * Task 2.4: hanya proyek is_active yang dapat diakses publik.
+     * @param string $slug
+     * @return \Illuminate\View\View
      */
     public function portfolioShow(string $slug): View
     {
@@ -324,8 +323,9 @@ class PageController extends Controller
     }
 
     /**
-     * Label kategori klien (Task 2.5).
-     * Urutan menentukan urutan section; sesuai enum clients.category.
+     * Labels for client categories.
+     *
+     * @var array<string, string>
      */
     private const CLIENT_CATEGORY_LABELS = [
         'militer' => 'Militer & Keamanan',
@@ -335,9 +335,9 @@ class PageController extends Controller
     ];
 
     /**
-     * Klien Kami (/klien).
+     * Display the active clients grouped by category.
      *
-     * Task 2.5: logo klien is_active dikelompokkan per kategori, urut sort_order.
+     * @return \Illuminate\View\View
      */
     public function clients(): View
     {
@@ -347,7 +347,6 @@ class PageController extends Controller
             ->get()
             ->groupBy('category');
 
-        // Pertahankan urutan label; sisakan kategori yang punya klien aktif.
         $categories = array_filter(
             self::CLIENT_CATEGORY_LABELS,
             fn (string $key) => $clients->has($key),
@@ -358,8 +357,9 @@ class PageController extends Controller
     }
 
     /**
-     * Label divisi galeri untuk filter album (Task 2.6).
-     * Sesuai enum galleries.division.
+     * Labels for gallery divisions used for filtering.
+     *
+     * @var array<string, string>
      */
     private const GALLERY_DIVISION_LABELS = [
         'it' => 'Divisi IT',
@@ -369,7 +369,10 @@ class PageController extends Controller
     ];
 
     /**
-     * Label divisi galeri yang ramah-tampil (fallback ke versi kapital).
+     * Generate a display-friendly label for a gallery division.
+     *
+     * @param string $division
+     * @return string
      */
     public static function galleryDivisionLabel(string $division): string
     {
@@ -377,11 +380,10 @@ class PageController extends Controller
     }
 
     /**
-     * Galeri (/galeri).
+     * Display the gallery albums with server-side filtering and pagination.
      *
-     * Task 2.6: grid album is_active + jumlah foto, dengan filter divisi.
-     * Filter server-side via query string (divisi) + pagination agar query
-     * tetap ringan saat jumlah album bertambah.
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\View\View
      */
     public function gallery(Request $request): View
     {
@@ -394,7 +396,6 @@ class PageController extends Controller
             ARRAY_FILTER_USE_KEY,
         );
 
-        // Abaikan nilai divisi di luar daftar yang dikenal.
         $division = (string) $request->query('divisi', '');
         $division = isset(self::GALLERY_DIVISION_LABELS[$division]) ? $division : '';
 
@@ -409,9 +410,10 @@ class PageController extends Controller
     }
 
     /**
-     * Album galeri (/galeri/{slug}).
+     * Display an active gallery album and its ordered photos.
      *
-     * Task 2.6: foto album diurut sort_order untuk navigasi lightbox.
+     * @param string $slug
+     * @return \Illuminate\View\View
      */
     public function galleryShow(string $slug): View
     {
@@ -425,8 +427,9 @@ class PageController extends Controller
     }
 
     /**
-     * Query dasar berita yang tayang ke publik:
-     * status published & published_at sudah lewat (tidak terjadwal masa depan).
+     * Retrieve the base query for publicly accessible posts.
+     *
+     * @return \Illuminate\Database\Eloquent\Builder
      */
     private function publishedPosts()
     {
@@ -437,9 +440,9 @@ class PageController extends Controller
     }
 
     /**
-     * Berita & Artikel (/berita).
+     * Display the news listing with categories and pagination.
      *
-     * Task 2.7: grid kartu berita published + pagination + sidebar kategori.
+     * @return \Illuminate\View\View
      */
     public function news(): View
     {
@@ -463,9 +466,10 @@ class PageController extends Controller
     }
 
     /**
-     * Detail berita (/berita/{slug}).
+     * Display details of a specific published news post.
      *
-     * Task 2.7: hanya berita published; sertakan berita terkait (kategori sama).
+     * @param string $slug
+     * @return \Illuminate\View\View
      */
     public function newsShow(string $slug): View
     {
@@ -482,7 +486,6 @@ class PageController extends Controller
             ->take(3)
             ->get();
 
-        // Fallback: bila kategori tak punya cukup berita terkait, lengkapi dari berita terbaru lain.
         if ($related->count() < 3) {
             $related = $related->merge(
                 $this->publishedPosts()
@@ -499,9 +502,9 @@ class PageController extends Controller
     }
 
     /**
-     * Dokumen Legal (/dokumen).
+     * Display legal documents grouped by category.
      *
-     * Task 2.8: dokumen is_active dikelompokkan per kategori, urut sort_order.
+     * @return \Illuminate\View\View
      */
     public function documents(): View
     {
@@ -516,9 +519,12 @@ class PageController extends Controller
     }
 
     /**
-     * Unduh dokumen (/dokumen/{document}/unduh).
+     * Process a document download request.
      *
-     * Task 2.8: increment download_count lalu serve file dari disk publik.
+     * Increments the download counter and serves the file if it exists.
+     *
+     * @param \App\Models\Document $document
+     * @return \Symfony\Component\HttpFoundation\StreamedResponse|\Illuminate\Http\RedirectResponse
      */
     public function documentDownload(Document $document): StreamedResponse|RedirectResponse
     {
@@ -533,10 +539,11 @@ class PageController extends Controller
     }
 
     /**
-     * Karir (/karir).
+     * Display active job vacancies.
      *
-     * Task 2.8: lowongan is_active; yang lewat deadline ditandai tutup di view.
-     * Lowongan terbuka diutamakan tampil lebih dulu.
+     * Jobs still open are prioritized over those past their deadline.
+     *
+     * @return \Illuminate\View\View
      */
     public function careers(): View
     {
@@ -550,9 +557,9 @@ class PageController extends Controller
     }
 
     /**
-     * Kontak (/kontak).
+     * Display the contact information page.
      *
-     * Task 2.8: info kontak dari settings + Google Maps embed (tanpa form, pakai chatbot).
+     * @return \Illuminate\View\View
      */
     public function contact(): View
     {

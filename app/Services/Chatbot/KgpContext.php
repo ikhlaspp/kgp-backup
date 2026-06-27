@@ -9,13 +9,17 @@ use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Builds the grounding context (system prompt) for the AI layers.
+ * Constructs the grounding context and system prompt for the AI layers.
  *
- * The context is assembled from live CMS data (settings, services, project
- * statistics) so the chatbot always answers with current company information.
+ * Gathers live data from the CMS, including settings, active services, and
+ * project statistics, ensuring the chatbot provides accurate and up-to-date
+ * information about the company.
  */
 class KgpContext
 {
+    /**
+     * @var array<string, string>
+     */
     private const DIVISION_LABELS = [
         'it' => 'Teknologi Informasi (IT)',
         'interior' => 'Desain Interior',
@@ -23,6 +27,11 @@ class KgpContext
         'sipil' => 'Konstruksi Sipil',
     ];
 
+    /**
+     * Retrieves the cached system prompt or generates a new one.
+     *
+     * @return string
+     */
     public function systemPrompt(): string
     {
         return Cache::remember('chatbot.system_prompt', now()->addMinutes(10), function (): string {
@@ -30,6 +39,11 @@ class KgpContext
         });
     }
 
+    /**
+     * Compiles the system prompt using current database records.
+     *
+     * @return string
+     */
     private function build(): string
     {
         $settings = Setting::pluck('value', 'key')->all();
@@ -45,6 +59,7 @@ class KgpContext
             ?? 'Berdiri sejak tahun 2016, PT. Kreasindo Graha Persada telah berkembang menjadi perusahaan konsultan dan kontraktor yang dipercaya oleh berbagai instansi pemerintah, militer, dan swasta.';
         $vision = $settings['company_vision']
             ?? 'Menjadi perusahaan penyedia jasa IT dan Interior terdepan yang inovatif, profesional, dan memberikan dampak positif secara berkelanjutan.';
+        
         $missionText = collect(explode("\n", $settings['company_mission'] ?? ''))
             ->map(fn (string $m) => trim($m))
             ->filter()

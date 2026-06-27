@@ -16,7 +16,6 @@ use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\ChatController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,16 +36,12 @@ Route::get('/karir', [PageController::class, 'careers'])->name('careers');
 Route::get('/kontak', [PageController::class, 'contact'])->name('contact');
 Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
 
-// Chatbot hybrid endpoint (Task 3.5) — JSON, rate-limited per session.
-Route::post('/api/chat', [ChatController::class, 'send'])->name('chat.send');
-
 /*
 |--------------------------------------------------------------------------
 | Admin Panel (KGP CMS)
 |--------------------------------------------------------------------------
 */
 Route::prefix('kgp-panel')->name('panel.')->group(function () {
-    // Auth gate
     Route::get('/masuk', [AuthController::class, 'show'])->name('login');
     Route::post('/masuk', [AuthController::class, 'attempt'])->name('login.attempt');
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
@@ -54,10 +49,7 @@ Route::prefix('kgp-panel')->name('panel.')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-        // Konten profil & galeri — admin + superadmin.
         Route::middleware('role:admin')->group(function () {
-
-            // Layanan
             Route::get('/layanan', [ServiceController::class, 'index'])->name('services.index');
             Route::get('/layanan/tambah', [ServiceController::class, 'create'])->name('services.create');
             Route::post('/layanan', [ServiceController::class, 'store'])->name('services.store');
@@ -65,7 +57,6 @@ Route::prefix('kgp-panel')->name('panel.')->group(function () {
             Route::put('/layanan/{service}', [ServiceController::class, 'update'])->name('services.update');
             Route::delete('/layanan/{service}', [ServiceController::class, 'destroy'])->name('services.destroy');
 
-            // Portofolio
             Route::get('/portofolio', [ProjectController::class, 'index'])->name('projects.index');
             Route::get('/portofolio/tambah', [ProjectController::class, 'create'])->name('projects.create');
             Route::post('/portofolio', [ProjectController::class, 'store'])->name('projects.store');
@@ -73,7 +64,6 @@ Route::prefix('kgp-panel')->name('panel.')->group(function () {
             Route::put('/portofolio/{project}', [ProjectController::class, 'update'])->name('projects.update');
             Route::delete('/portofolio/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
 
-            // Klien
             Route::get('/klien', [ClientController::class, 'index'])->name('clients.index');
             Route::get('/klien/tambah', [ClientController::class, 'create'])->name('clients.create');
             Route::post('/klien', [ClientController::class, 'store'])->name('clients.store');
@@ -81,7 +71,6 @@ Route::prefix('kgp-panel')->name('panel.')->group(function () {
             Route::put('/klien/{client}', [ClientController::class, 'update'])->name('clients.update');
             Route::delete('/klien/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
 
-            // Galeri
             Route::get('/galeri', [GalleryController::class, 'index'])->name('galleries.index');
             Route::get('/galeri/tambah', [GalleryController::class, 'create'])->name('galleries.create');
             Route::post('/galeri', [GalleryController::class, 'store'])->name('galleries.store');
@@ -94,10 +83,7 @@ Route::prefix('kgp-panel')->name('panel.')->group(function () {
             Route::delete('/galeri/{gallery}/foto/{photo}', [GalleryController::class, 'destroyPhoto'])->name('galleries.photos.destroy');
         });
 
-        // Berita (publikasi) — admin, editor + superadmin.
         Route::middleware('role:admin,editor')->group(function () {
-
-            // Berita + kategori + tag
             Route::get('/berita', [PostController::class, 'index'])->name('posts.index');
             Route::get('/berita/tambah', [PostController::class, 'create'])->name('posts.create');
             Route::post('/berita', [PostController::class, 'store'])->name('posts.store');
@@ -115,10 +101,7 @@ Route::prefix('kgp-panel')->name('panel.')->group(function () {
             Route::delete('/berita-tag/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
         });
 
-        // Dokumen, karir & chatbot — admin + superadmin.
         Route::middleware('role:admin')->group(function () {
-
-            // Dokumen + kategori
             Route::get('/dokumen', [DocumentController::class, 'index'])->name('documents.index');
             Route::get('/dokumen/tambah', [DocumentController::class, 'create'])->name('documents.create');
             Route::post('/dokumen', [DocumentController::class, 'store'])->name('documents.store');
@@ -131,7 +114,6 @@ Route::prefix('kgp-panel')->name('panel.')->group(function () {
             Route::put('/dokumen-kategori/{documentCategory}', [DocumentCategoryController::class, 'update'])->name('document-categories.update');
             Route::delete('/dokumen-kategori/{documentCategory}', [DocumentCategoryController::class, 'destroy'])->name('document-categories.destroy');
 
-            // Karir
             Route::get('/karir', [CareerController::class, 'index'])->name('careers.index');
             Route::get('/karir/tambah', [CareerController::class, 'create'])->name('careers.create');
             Route::post('/karir', [CareerController::class, 'store'])->name('careers.store');
@@ -139,7 +121,6 @@ Route::prefix('kgp-panel')->name('panel.')->group(function () {
             Route::put('/karir/{career}', [CareerController::class, 'update'])->name('careers.update');
             Route::delete('/karir/{career}', [CareerController::class, 'destroy'])->name('careers.destroy');
 
-            // FAQ Chatbot
             Route::get('/faq-chatbot', [FaqController::class, 'index'])->name('faqs.index');
             Route::get('/faq-chatbot/tambah', [FaqController::class, 'create'])->name('faqs.create');
             Route::post('/faq-chatbot', [FaqController::class, 'store'])->name('faqs.store');
@@ -147,19 +128,14 @@ Route::prefix('kgp-panel')->name('panel.')->group(function () {
             Route::put('/faq-chatbot/{faq}', [FaqController::class, 'update'])->name('faqs.update');
             Route::delete('/faq-chatbot/{faq}', [FaqController::class, 'destroy'])->name('faqs.destroy');
 
-            // Log Chatbot (read-only)
             Route::get('/log-chatbot', [ChatLogController::class, 'index'])->name('chatlogs.index');
             Route::get('/log-chatbot/{conversation}', [ChatLogController::class, 'show'])->name('chatlogs.show');
         });
 
-        // Sistem: pengaturan & manajemen pengguna — superadmin saja.
         Route::middleware('role:superadmin')->group(function () {
-
-            // Pengaturan
             Route::get('/pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
             Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
 
-            // Admin & Users
             Route::get('/admin-users', [UserController::class, 'index'])->name('users.index');
             Route::get('/admin-users/tambah', [UserController::class, 'create'])->name('users.create');
             Route::post('/admin-users', [UserController::class, 'store'])->name('users.store');

@@ -8,29 +8,57 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 /**
- * Observer generik (Task 4.5): mencatat create/update/delete model konten
- * ke activity_logs saat dilakukan oleh admin yang sedang login.
+ * Generic observer for recording model activity.
+ *
+ * Logs create, update, and delete actions performed by authenticated
+ * admin users into the activity_logs table.
  */
 class LogsModelActivity
 {
+    /**
+     * Handle the Model "created" event.
+     *
+     * @param Model $model
+     * @return void
+     */
     public function created(Model $model): void
     {
         $this->log('create', $model);
     }
 
+    /**
+     * Handle the Model "updated" event.
+     *
+     * @param Model $model
+     * @return void
+     */
     public function updated(Model $model): void
     {
         $this->log('update', $model);
     }
 
+    /**
+     * Handle the Model "deleted" event.
+     *
+     * @param Model $model
+     * @return void
+     */
     public function deleted(Model $model): void
     {
         $this->log('delete', $model);
     }
 
+    /**
+     * Logs the specified action to the activity log.
+     *
+     * Actions triggered by seeders or the CLI are ignored.
+     *
+     * @param string $action
+     * @param Model $model
+     * @return void
+     */
     private function log(string $action, Model $model): void
     {
-        // Hanya catat aksi admin panel; seeder/proses CLI tidak dicatat.
         if (! Auth::check() || app()->runningInConsole()) {
             return;
         }

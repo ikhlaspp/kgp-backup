@@ -8,11 +8,20 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * Public chatbot endpoint (Task 3.5). Validates input, rate-limits per session,
- * then delegates the 3-layer answer + logging to {@see ChatbotEngine}.
+ * Controller handling public chatbot interactions.
+ *
+ * Validates input, rate-limits requests per session, and delegates
+ * the multi-layer answer logic and logging to the ChatbotEngine.
  */
 class ChatController extends Controller
 {
+    /**
+     * Process an incoming chatbot message and return a JSON response.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Services\Chatbot\ChatbotEngine $engine
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function send(Request $request, ChatbotEngine $engine): JsonResponse
     {
         $data = $request->validate([

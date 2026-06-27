@@ -6,8 +6,18 @@ use App\Models\Gallery;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
+/**
+ * Class GallerySeeder
+ *
+ * Seeds the database with initial gallery records and photos.
+ */
 class GallerySeeder extends Seeder
 {
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
     public function run(): void
     {
         $galleries = [

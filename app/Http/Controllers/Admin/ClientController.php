@@ -10,10 +10,21 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Class ClientController
+ *
+ * Manages client resource within the admin panel.
+ */
 class ClientController extends Controller
 {
     use InteractsWithResource;
 
+    /**
+     * Display a listing of clients.
+     *
+     * @param Request $request
+     * @return View
+     */
     public function index(Request $request): View
     {
         $items = Client::query()
@@ -26,11 +37,22 @@ class ClientController extends Controller
         return view('admin.clients.index', compact('items'));
     }
 
+    /**
+     * Show the form for creating a new client.
+     *
+     * @return View
+     */
     public function create(): View
     {
         return view('admin.clients.form');
     }
 
+    /**
+     * Store a newly created client in storage.
+     *
+     * @param Request $request
+     * @return RedirectResponse
+     */
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validateData($request);
@@ -42,11 +64,24 @@ class ClientController extends Controller
         return redirect()->route('panel.clients.index')->with('success', 'Klien berhasil ditambahkan.');
     }
 
+    /**
+     * Show the form for editing the specified client.
+     *
+     * @param Client $client
+     * @return View
+     */
     public function edit(Client $client): View
     {
         return view('admin.clients.form', ['item' => $client]);
     }
 
+    /**
+     * Update the specified client in storage.
+     *
+     * @param Request $request
+     * @param Client $client
+     * @return RedirectResponse
+     */
     public function update(Request $request, Client $client): RedirectResponse
     {
         $data = $this->validateData($request);
@@ -58,6 +93,12 @@ class ClientController extends Controller
         return redirect()->route('panel.clients.index')->with('success', 'Klien berhasil diperbarui.');
     }
 
+    /**
+     * Remove the specified client from storage.
+     *
+     * @param Client $client
+     * @return RedirectResponse
+     */
     public function destroy(Client $client): RedirectResponse
     {
         $client->delete();
@@ -66,6 +107,9 @@ class ClientController extends Controller
     }
 
     /**
+     * Validate the client request data.
+     *
+     * @param Request $request
      * @return array<string, mixed>
      */
     private function validateData(Request $request): array

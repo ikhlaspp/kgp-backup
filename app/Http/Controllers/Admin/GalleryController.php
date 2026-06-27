@@ -11,10 +11,20 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Class GalleryController
+ *
+ * Manages gallery and photo resources within the admin panel.
+ */
 class GalleryController extends Controller
 {
     use InteractsWithResource;
 
+    /**
+     * Display a listing of galleries.
+     *
+     * @return View
+     */
     public function index(): View
     {
         $items = Gallery::withCount('photos')->orderBy('sort_order')->paginate(16);
@@ -22,11 +32,22 @@ class GalleryController extends Controller
         return view('admin.galleries.index', compact('items'));
     }
 
+    /**
+     * Show the form for creating a new gallery.
+     *
+     * @return View
+     */
     public function create(): View
     {
         return view('admin.galleries.form');
     }
 
+    /**
+     * Store a newly created gallery in storage.
+     *
+     * @param Request $request
+     * @return RedirectResponse
+     */
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validateData($request);
@@ -38,11 +59,24 @@ class GalleryController extends Controller
         return redirect()->route('panel.galleries.photos', $gallery)->with('success', 'Album dibuat. Tambahkan foto sekarang.');
     }
 
+    /**
+     * Show the form for editing the specified gallery.
+     *
+     * @param Gallery $gallery
+     * @return View
+     */
     public function edit(Gallery $gallery): View
     {
         return view('admin.galleries.form', ['item' => $gallery]);
     }
 
+    /**
+     * Update the specified gallery in storage.
+     *
+     * @param Request $request
+     * @param Gallery $gallery
+     * @return RedirectResponse
+     */
     public function update(Request $request, Gallery $gallery): RedirectResponse
     {
         $data = $this->validateData($request);
@@ -54,6 +88,12 @@ class GalleryController extends Controller
         return redirect()->route('panel.galleries.index')->with('success', 'Album berhasil diperbarui.');
     }
 
+    /**
+     * Remove the specified gallery from storage.
+     *
+     * @param Gallery $gallery
+     * @return RedirectResponse
+     */
     public function destroy(Gallery $gallery): RedirectResponse
     {
         $gallery->delete();
@@ -61,6 +101,12 @@ class GalleryController extends Controller
         return redirect()->route('panel.galleries.index')->with('success', 'Album berhasil dihapus.');
     }
 
+    /**
+     * Display the photos for the specified gallery.
+     *
+     * @param Gallery $gallery
+     * @return View
+     */
     public function photos(Gallery $gallery): View
     {
         $photos = $gallery->photos()->orderBy('sort_order')->get();
@@ -68,6 +114,13 @@ class GalleryController extends Controller
         return view('admin.galleries.photos', ['gallery' => $gallery, 'photos' => $photos]);
     }
 
+    /**
+     * Store newly uploaded photos for the specified gallery.
+     *
+     * @param Request $request
+     * @param Gallery $gallery
+     * @return RedirectResponse
+     */
     public function storePhotos(Request $request, Gallery $gallery): RedirectResponse
     {
         $request->validate([
@@ -87,6 +140,13 @@ class GalleryController extends Controller
         return redirect()->route('panel.galleries.photos', $gallery)->with('success', 'Foto berhasil diunggah.');
     }
 
+    /**
+     * Update captions and sort orders for the specified gallery's photos.
+     *
+     * @param Request $request
+     * @param Gallery $gallery
+     * @return RedirectResponse
+     */
     public function updatePhotos(Request $request, Gallery $gallery): RedirectResponse
     {
         $validated = $request->validate([
@@ -110,6 +170,13 @@ class GalleryController extends Controller
         return redirect()->route('panel.galleries.photos', $gallery)->with('success', 'Keterangan & urutan foto diperbarui.');
     }
 
+    /**
+     * Remove the specified photo from storage.
+     *
+     * @param Gallery $gallery
+     * @param GalleryPhoto $photo
+     * @return RedirectResponse
+     */
     public function destroyPhoto(Gallery $gallery, GalleryPhoto $photo): RedirectResponse
     {
         abort_unless($photo->gallery_id === $gallery->id, 404);
@@ -119,6 +186,9 @@ class GalleryController extends Controller
     }
 
     /**
+     * Validate the gallery request data.
+     *
+     * @param Request $request
      * @return array<string, mixed>
      */
     private function validateData(Request $request): array

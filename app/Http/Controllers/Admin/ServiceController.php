@@ -10,10 +10,19 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Controller responsible for managing services in the admin panel.
+ */
 class ServiceController extends Controller
 {
     use InteractsWithResource;
 
+    /**
+     * Display a paginated listing of the services.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\View\View
+     */
     public function index(Request $request): View
     {
         $items = Service::query()
@@ -27,11 +36,22 @@ class ServiceController extends Controller
         return view('admin.services.index', compact('items'));
     }
 
+    /**
+     * Show the form for creating a new service.
+     *
+     * @return \Illuminate\View\View
+     */
     public function create(): View
     {
         return view('admin.services.form');
     }
 
+    /**
+     * Store a newly created service in storage.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validateData($request);
@@ -43,11 +63,24 @@ class ServiceController extends Controller
         return redirect()->route('panel.services.index')->with('success', 'Layanan berhasil ditambahkan.');
     }
 
+    /**
+     * Show the form for editing the specified service.
+     *
+     * @param \App\Models\Service $service
+     * @return \Illuminate\View\View
+     */
     public function edit(Service $service): View
     {
         return view('admin.services.form', ['item' => $service]);
     }
 
+    /**
+     * Update the specified service in storage.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Models\Service $service
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function update(Request $request, Service $service): RedirectResponse
     {
         $data = $this->validateData($request);
@@ -59,6 +92,12 @@ class ServiceController extends Controller
         return redirect()->route('panel.services.index')->with('success', 'Layanan berhasil diperbarui.');
     }
 
+    /**
+     * Remove the specified service from storage.
+     *
+     * @param \App\Models\Service $service
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function destroy(Service $service): RedirectResponse
     {
         $service->delete();
@@ -67,6 +106,9 @@ class ServiceController extends Controller
     }
 
     /**
+     * Validate the request data.
+     *
+     * @param \Illuminate\Http\Request $request
      * @return array<string, mixed>
      */
     private function validateData(Request $request): array

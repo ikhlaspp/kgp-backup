@@ -8,18 +8,32 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
- * Orchestrates the 3-layer hybrid chatbot (Task 3.5):
- *   1. FAQ database    (instant, no API)
- *   2. Gemini 2.5 Flash (grounded with KGP context)
- *   3. Grok            (fallback when Gemini fails/quota)
+ * Orchestrates the 3-layer hybrid chatbot.
+ *
+ * Layers:
+ * 1. FAQ database (instant, no API)
+ * 2. Gemini 2.5 Flash (grounded with KGP context)
+ * 3. Grok (fallback when Gemini fails or exhausts quota)
+ *
  * Falls back to a friendly static message when every layer fails, and logs
- * every exchange to chat_conversations + chat_logs.
+ * every exchange to chat_conversations and chat_logs tables.
  */
 class ChatbotEngine
 {
+    /**
+     * @var string
+     */
     private const FALLBACK_REPLY = 'Maaf, saya belum dapat menjawab pertanyaan itu sekarang. '
         .'Silakan hubungi tim kami melalui halaman Kontak (/kontak) agar dapat dibantu lebih lanjut.';
 
+    /**
+     * ChatbotEngine constructor.
+     *
+     * @param FaqMatcher $faqMatcher
+     * @param GeminiClient $gemini
+     * @param GrokClient $grok
+     * @param KgpContext $context
+     */
     public function __construct(
         private readonly FaqMatcher $faqMatcher,
         private readonly GeminiClient $gemini,
@@ -28,8 +42,13 @@ class ChatbotEngine
     ) {}
 
     /**
-     * Resolve (or create) the conversation, run the layers, log, and return the reply.
+     * Resolves the conversation, processes the message through the AI layers,
+     * logs the interaction, and returns the appropriate reply.
      *
+     * @param string $message
+     * @param string $sessionId
+     * @param string|null $ip
+     * @param string|null $userAgent
      * @return array{reply: string, source: string}
      */
     public function handle(string $message, string $sessionId, ?string $ip = null, ?string $userAgent = null): array
@@ -53,14 +72,14 @@ class ChatbotEngine
     }
 
     /**
-     * Run the three layers in order.
+     * Runs the message through the three layers sequentially.
      *
-     * @param  array<int, array{user: string, bot: string}>  $history
+     * @param string $message
+     * @param array<int, array{user: string, bot: string}> $history
      * @return array{0: string, 1: string, 2: int|null} [reply, source, faqId]
      */
     private function answer(string $message, array $history = []): array
     {
-        // Layer 1 — FAQ.
         if ($faq = $this->faqMatcher->match($message)) {
             $faq->increment('hit_count');
 
@@ -69,28 +88,28 @@ class ChatbotEngine
 
         $systemPrompt = $this->context->systemPrompt();
 
-        // Layer 2 — Gemini.
         try {
             return [$this->gemini->reply($message, $systemPrompt, $history), 'gemini', null];
         } catch (ChatbotException $e) {
-            Log::info('Chatbot: Gemini gagal, mencoba Grok.', ['error' => $e->getMessage()]);
+            Log::info('Chatbot: Gemini API failed, attempting Grok fallback.', ['error' => $e->getMessage()]);
         }
 
-        // Layer 3 — Grok fallback.
         try {
             return [$this->grok->reply($message, $systemPrompt, $history), 'grok', null];
         } catch (ChatbotException $e) {
-            Log::warning('Chatbot: semua layer AI gagal.', ['error' => $e->getMessage()]);
+            Log::warning('Chatbot: All AI layers failed.', ['error' => $e->getMessage()]);
         }
 
-        // All layers failed — friendly static fallback.
         return [self::FALLBACK_REPLY, 'fallback', null];
     }
 
     /**
-     * Recent exchanges in this conversation, oldest first, so the AI layers can
-     * follow follow-up questions. Fallback replies are skipped (no informational value).
+     * Retrieves recent exchanges in the conversation.
      *
+     * Returns the oldest first, allowing AI layers to follow follow-up questions.
+     * Fallback replies are skipped as they hold no informational value.
+     *
+     * @param ChatConversation $conversation
      * @return array<int, array{user: string, bot: string}>
      */
     private function history(ChatConversation $conversation): array
@@ -110,6 +129,14 @@ class ChatbotEngine
             ->all();
     }
 
+    /**
+     * Resolves an existing conversation or creates a new one based on the session ID.
+     *
+     * @param string $sessionId
+     * @param string|null $ip
+     * @param string|null $userAgent
+     * @return ChatConversation
+     */
     private function resolveConversation(string $sessionId, ?string $ip, ?string $userAgent): ChatConversation
     {
         $conversation = ChatConversation::firstOrNew(['session_id' => $sessionId]);

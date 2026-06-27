@@ -11,10 +11,18 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Controller responsible for managing administrative users.
+ */
 class UserController extends Controller
 {
     use InteractsWithResource;
 
+    /**
+     * Display a paginated listing of the users.
+     *
+     * @return \Illuminate\View\View
+     */
     public function index(): View
     {
         $items = User::orderBy('name')->paginate(15);
@@ -22,11 +30,22 @@ class UserController extends Controller
         return view('admin.users.index', compact('items'));
     }
 
+    /**
+     * Show the form for creating a new user.
+     *
+     * @return \Illuminate\View\View
+     */
     public function create(): View
     {
         return view('admin.users.form');
     }
 
+    /**
+     * Store a newly created user in storage.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -46,11 +65,24 @@ class UserController extends Controller
         return redirect()->route('panel.users.index')->with('success', 'Admin berhasil ditambahkan.');
     }
 
+    /**
+     * Show the form for editing the specified user.
+     *
+     * @param \App\Models\User $user
+     * @return \Illuminate\View\View
+     */
     public function edit(User $user): View
     {
         return view('admin.users.form', ['item' => $user]);
     }
 
+    /**
+     * Update the specified user in storage.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Models\User $user
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function update(Request $request, User $user): RedirectResponse
     {
         $data = $request->validate([
@@ -75,6 +107,13 @@ class UserController extends Controller
         return redirect()->route('panel.users.index')->with('success', 'Admin berhasil diperbarui.');
     }
 
+    /**
+     * Remove the specified user from storage.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Models\User $user
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function destroy(Request $request, User $user): RedirectResponse
     {
         if ($request->user()->id === $user->id) {

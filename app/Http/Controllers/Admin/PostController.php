@@ -14,10 +14,19 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Controller responsible for managing posts in the admin panel.
+ */
 class PostController extends Controller
 {
     use InteractsWithResource;
 
+    /**
+     * Display a paginated listing of the posts.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\View\View
+     */
     public function index(Request $request): View
     {
         $items = Post::query()
@@ -31,11 +40,22 @@ class PostController extends Controller
         return view('admin.posts.index', compact('items'));
     }
 
+    /**
+     * Show the form for creating a new post.
+     *
+     * @return \Illuminate\View\View
+     */
     public function create(): View
     {
         return view('admin.posts.form', $this->formData());
     }
 
+    /**
+     * Store a newly created post in storage.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validateData($request);
@@ -45,11 +65,24 @@ class PostController extends Controller
         return redirect()->route('panel.posts.index')->with('success', 'Berita berhasil disimpan.');
     }
 
+    /**
+     * Show the form for editing the specified post.
+     *
+     * @param \App\Models\Post $post
+     * @return \Illuminate\View\View
+     */
     public function edit(Post $post): View
     {
         return view('admin.posts.form', ['item' => $post->load('tags')] + $this->formData());
     }
 
+    /**
+     * Update the specified post in storage.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Models\Post $post
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function update(Request $request, Post $post): RedirectResponse
     {
         $data = $this->validateData($request);
@@ -59,6 +92,12 @@ class PostController extends Controller
         return redirect()->route('panel.posts.index')->with('success', 'Berita berhasil diperbarui.');
     }
 
+    /**
+     * Remove the specified post from storage.
+     *
+     * @param \App\Models\Post $post
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function destroy(Post $post): RedirectResponse
     {
         $post->delete();
@@ -67,6 +106,8 @@ class PostController extends Controller
     }
 
     /**
+     * Retrieve data required for the post form.
+     *
      * @return array<string, mixed>
      */
     private function formData(): array
@@ -78,7 +119,11 @@ class PostController extends Controller
     }
 
     /**
-     * @param  array<string, mixed>  $data
+     * Map request data to the format expected by the model.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param array<string, mixed> $data
+     * @param \App\Models\Post|null $post
      * @return array<string, mixed>
      */
     private function mapData(Request $request, array $data, ?Post $post = null): array
@@ -98,6 +143,13 @@ class PostController extends Controller
         ];
     }
 
+    /**
+     * Sync tags for the given post based on the request.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Models\Post $post
+     * @return void
+     */
     private function syncTags(Request $request, Post $post): void
     {
         $names = collect($request->input('tags', []))
@@ -113,6 +165,9 @@ class PostController extends Controller
     }
 
     /**
+     * Validate the request data.
+     *
+     * @param \Illuminate\Http\Request $request
      * @return array<string, mixed>
      */
     private function validateData(Request $request): array

@@ -5,8 +5,18 @@ namespace Database\Seeders;
 use App\Models\Setting;
 use Illuminate\Database\Seeder;
 
+/**
+ * Class SettingSeeder
+ *
+ * Seeds the database with default application settings.
+ */
 class SettingSeeder extends Seeder
 {
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
     public function run(): void
     {
         $settings = [

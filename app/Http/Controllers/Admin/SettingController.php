@@ -9,11 +9,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
+/**
+ * Controller responsible for managing application settings in the admin panel.
+ */
 class SettingController extends Controller
 {
     /**
-     * Setting keys grouped by tab, with their input type. Keys mengikuti skema
-     * seeder/situs publik (site_*, contact_*, social_*, company_*, chatbot_*).
+     * Setting keys grouped by tab, with their input type.
+     * Keys follow the schema of seeders and public site attributes.
      *
      * @var array<string, string>
      */
@@ -37,7 +40,11 @@ class SettingController extends Controller
         'logo' => 'image',
     ];
 
-    /** Group per prefix — dipakai query publik (layouts/app, about, chatbot). */
+    /**
+     * Grouping categories per prefix used in public queries.
+     *
+     * @var array<string, string>
+     */
     private const GROUPS = [
         'site_' => 'general',
         'contact_' => 'contact',
@@ -46,6 +53,11 @@ class SettingController extends Controller
         'chatbot_' => 'chatbot',
     ];
 
+    /**
+     * Show the form for editing settings.
+     *
+     * @return \Illuminate\View\View
+     */
     public function edit(): View
     {
         $stored = Setting::pluck('value', 'key')->all();
@@ -57,6 +69,12 @@ class SettingController extends Controller
         return view('admin.settings.edit', compact('settings'));
     }
 
+    /**
+     * Update the settings in storage.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -95,13 +113,20 @@ class SettingController extends Controller
             $this->put($key, $value, $type);
         }
 
-        // Konteks chatbot & widget di-cache 10 menit — segarkan agar perubahan langsung terlihat.
         Cache::forget('chatbot.system_prompt');
         Cache::forget('chatbot.widget_settings');
 
         return redirect()->route('panel.settings.edit')->with('success', 'Pengaturan berhasil disimpan.');
     }
 
+    /**
+     * Store or update a specific setting key-value pair.
+     *
+     * @param string $key
+     * @param string|null $value
+     * @param string $type
+     * @return void
+     */
     private function put(string $key, ?string $value, string $type): void
     {
         $group = 'general';

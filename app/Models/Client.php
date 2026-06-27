@@ -5,10 +5,25 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Class Client
+ *
+ * @package App\Models
+ */
 class Client extends Model
 {
+    /**
+     * The attributes that aren't mass assignable.
+     *
+     * @var array<string>|bool
+     */
     protected $guarded = [];
 
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -18,6 +33,8 @@ class Client extends Model
     }
 
     /**
+     * Get the projects associated with the client.
+     *
      * @return HasMany<Project, $this>
      */
     public function projects(): HasMany
